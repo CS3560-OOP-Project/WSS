@@ -1,3 +1,5 @@
+from enum import Enum
+
 class Direction(Enum):
     N = (0, -1, "N")
     NE = (1, -1, "NE")
