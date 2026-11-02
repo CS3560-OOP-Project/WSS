@@ -3,9 +3,10 @@ from .trader import Trader, HelpfulTrader, ImpatientTrader
 from .terrain import Terrain
 from dataclasses import dataclass
 from .game import Difficulty
+from enum import Enum
+
 import random
-
-
+import math
 
 @dataclass
 class Cell:
@@ -26,12 +27,12 @@ class Cell:
         bonus_water = 0
 
         # Food bonus
-        if random.random() < difficulty.resource_bonus_chance:
-            bonus_food = int(max_food * 0.20)
+        if random.random() < difficulty.resource_spawn_chance:
+            bonus_food = int(max_food * difficulty.bundle_ratio)
 
         # Water bonus
-        if random.random() < difficulty.resource_bonus_chance:
-            bonus_water = int(max_water * 0.20)
+        if random.random() < difficulty.resource_spawn_chance:
+            bonus_water = int(max_water * difficulty.bundle_ratio)
 
         self.bonuses = ResourceBundle(
             food=bonus_food,
