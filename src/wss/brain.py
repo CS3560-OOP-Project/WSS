@@ -34,4 +34,24 @@ class Brain:
 
         target_cell = game_map.get_cell(target_x, target_y)
 
-        
+        #check if target terrain is passable
+        if player.can_enter(target_cell.terrain):
+            #deduct costs and update (x, y coords)
+            player.move(chosen_dir, target_cell)
+
+            #collect bonus if there
+            player.collect(target_cell)
+
+            #if trader present then trade 
+            if target_cell.trader is not None:
+                self.handle_trade(player, target_cell.trader)
+
+            return f"MOVED_{chosen_dir.label}"
+        else:
+            #target terrain impassable then rest in current cell
+            player.rest(current_cell)
+            return "REST"
+
+        def handle_trade(self, player: Player, trader):
+            """Trade interaction hook when trader is on the cell"""
+            pass
