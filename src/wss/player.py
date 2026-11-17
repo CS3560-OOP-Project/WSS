@@ -1,4 +1,8 @@
 from enum import Enum
+from .resources import ResourceBundle
+from .terrain import Terrain
+from .cell import Cell
+from .trader import Trader, TradeOffer, TradeResponse
 
 class Direction(Enum):
     N = (0, -1, "N")
@@ -15,7 +19,7 @@ class Direction(Enum):
 
 class Player:
     def __init__(self, maxStrength: int, maxWater: int, maxFood: int, 
-                 vision: Vision, brain: Brain):
+                vision = None, brain = None):
         self.maxStrength = maxStrength
         self.maxWater = maxWater
         self.maxFood = maxFood
@@ -32,6 +36,85 @@ class Player:
 
     def position(self) -> tuple[int, int]:
         return self.x, self.y
+
+    def fetchInfo(self) -> dict:
+        "Return current player stats (used by brain and vision sequence diagram)."
+        return {
+            "strength": self.strength,
+            "water": self.water,
+            "food": self.food,
+            "gold": self.gold
+        }
+    def canEnter(self, terrain: Terrain) -> bool:
+        "Check [target terrain passable]: verify enough strength, water, and food"
+        return (
+            self.strength >= terrain.movement
+            and self.water >= terrain.water
+            and self.food >= terrain.food
+        )
     
-    def move(map: Map, direction: Direction):
-        raise NotImplemented
+    def move(self, map: map, direction: Direction) -> bool:
+        "Deduct movement, water, & food costs and update player (x, y) coords"
+        target_x = self.x + direction.dx
+        target_y = self.y + direction.dy
+
+        if hasattr(map, "cellAt"):
+            target_cell = map.cellAt(target_x, target_y)
+            current_cell = map.cellAt(self.x, self.y)
+        else:
+            target_cell = map[target_y][target_x]
+            current_cell = map[self.y][self.x]
+
+        terrain = target_cell.terrain
+        if not self.canEnter(terrain):
+            return False
+
+        self.strength -= terrain.movement
+        self.water -= terrain.water
+        self.food -= terrain.food
+
+        current_cell.playerOnCell = False
+        self.x = target_x
+        self.y = target_y
+        target_cell.playerOnCell = True
+        return True
+
+    def rest(self, current_terrain: Terrain = Terrain.PLAINS):
+        "Rest in current cell, recover +2 strength, pay half food and water cost rate"
+        self.strength = min(self.maxStrength, self.strength + 2)
+        self.water = max(0, self.water - max(1, current_terrain.water//2))
+        self.food = max(0, self.food - max(1, current_terrain.food//2))
+
+    def collect(self, cell: Cell):
+        "Collect bonus items(add food, water, gold to player)."
+        bonuses = cell.get_bonus()
+        if bonuses is not None and not bonuses.is_empty():
+            self.food = min(self.maxFood, self.food + bonuses.food)
+            self.water = min(self.maxWater, self.water + bonuses.water)
+            self.gold += bonuses.gold
+            cell.bonuses = ResourceBundle(0,0,0)
+
+    def trade(self, trader: Trader) -> bool:
+        "start trade negotiate"
+        if trader is None or trader.blocked:
+            return False
+
+        offered = ResourceBundle(food=1, water=0, gold=1 if self.gold > 0 else 0)
+        requested = ResourceBundle(food = 2 if self.food < self.water else 0,
+                                water = 2 if self.water <= self.food else 0,
+                                gold=0)
+        offer = TradeOffer(offered=offered, requested = requested)
+
+        while offer.is_valid(self):
+            response = trader.evaluate(offer)
+            if response == TradeResponse.ACCEPT:
+                self.food = min(self.maxFood, self.food - offer.offered.food + offer.requested.food)
+                self.water = min(self.maxWater, self.water - offer.offered.water + offer.requested.water)
+                self.gold = self.gold - offer.offered.gold + offer.requested.gold
+                return True
+            elif response == TradeResponse.COUNTER:
+                offer = trader.create_counter_offer(offer)
+            else:
+                break
+        return False
+    
