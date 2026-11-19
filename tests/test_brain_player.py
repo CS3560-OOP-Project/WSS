@@ -50,8 +50,21 @@ def run_tests():
     assert player.position() == (1, 0), 'player should stay at (1, 0) when resting'
     assert player.strength == 5, 'strength should increase by +2 after resting'
 
-    #test 3
+    #test 3: low energy/resource check = rest immediatly before scanning vision
+    print('\n--- Test 3: Critically Low Vitals -> immediate rest ---')
+    player.strength = 1
+    action_3 = brain.makeMove(player, game_map = game_map)
+    print(f'Action taken: {action_3}')
+    print(f'Position:{player.position()}, stats: {player.fetchInfo()}')
+    assert action_3 == 'REST', f'expected REST when strength <= 2, got {action_3}'
+
+    #test 4: direct player method checks (canEnter and move)
+    print ('\n ---Test 4: direct player methods ---')
+    assert player.canEnter(Terrain.PLAINS) is True, 'Should be able to enter plains'
+    player.strength = 2
+    assert player.canEnter(Terrain.MOUNTAIN) is False, "Should not enter mountain with 2 strength"
+
+    print('\nall brain and player tests passed')
 
 if __name__ == "__main__":
     run_tests()
-    
