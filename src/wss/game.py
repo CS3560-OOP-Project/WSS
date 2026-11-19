@@ -1,6 +1,5 @@
 from enum import Enum
 
-
 class Difficulty(Enum):
     """Represents the difficulty level and its game bonuses."""
 
@@ -29,11 +28,39 @@ class Difficulty(Enum):
     
 
 
-# class Game:
-#     def __init__(player, map):
-#         self.status = "Startup"
-#         self.player = player
-#         self.map = Map
+class Game:
+    def __init__(self, player, game_map):
+        self.status = "Startup"
+        self.player = player
+        self.game_map = game_map
 
+        # Start the player on the west
+        self.game_map.place_player(
+            self.player,
+            x=0,
+            y=self.game_map.size // 2
+        )
 
+    def move_player(self, direction):
+        current_x, current_y = self.player.position()
+
+        new_x = current_x + direction.dx
+        new_y = current_y + direction.dy
+
+        if not self.game_map.in_bounds(new_x, new_y):
+            return "You cannot leave the map."
+
+        destination = self.game_map.get_cell(new_x, new_y)
+
+        if not self.player.can_enter(destination.terrain):
+            return "The player cannot afford this terrain."
+
+        self.player.enter_terrain(destination.terrain)
+        self.player.set_position(new_x, new_y)
+
+        messages = self.player.collect_items(destination.items)
+
+        return messages
     
+    def print_map(self):
+        self.game_map.print_map()

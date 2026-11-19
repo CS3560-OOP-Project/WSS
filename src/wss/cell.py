@@ -13,7 +13,7 @@ class Cell:
     terrain: Terrain
     bonuses: ResourceBundle
     trader: Trader = None
-    playerOnCell: bool = False
+    player_on_cell: bool = False
 
     def __init__(
         self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
@@ -40,6 +40,8 @@ class Cell:
         )
     
     def get_symbol(self):
+        if self.player_on_cell:
+            return "P"
         return self.terrain.symbol
 
     def get_bonus(self):
@@ -48,5 +50,5 @@ class Cell:
     def get_terrain(self):
         return tuple(self.terrain)
 
-    def playerOnCell(self):
-       return self.playerOnCell 
+
+

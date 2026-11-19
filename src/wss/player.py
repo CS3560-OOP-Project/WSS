@@ -24,10 +24,14 @@ class Player:
         self.maxWater = maxWater
         self.maxFood = maxFood
 
+        self.symbol = "👤"
+
         self.strength = maxStrength
         self.water = maxWater
         self.food = maxFood
+
         self.gold = 0
+
         self.x = 0
         self.y = 0
 
@@ -117,4 +121,10 @@ class Player:
             else:
                 break
         return False
+
+    def get_symbol(self):
+        return self.symbol
     
+    def set_position(self, x, y):
+        self.x = x
+        self.y = y
