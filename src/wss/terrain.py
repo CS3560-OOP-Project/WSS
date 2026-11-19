@@ -7,10 +7,10 @@ class Terrain(Enum):
     food cost, and water cost.
     """
     # SYMBOL, NAME, MOVEMENT COST, FOOD COST, WATER COST
-    PLAINS = (".", "Plains", 1, 1, 1)
-    FOREST = ("🌲", "Forest", 2, 1, 1)
-    MOUNTAIN = ("⛰️", "Mountain", 4, 2, 2)
-    DESERT = ("🏜️", "Desert", 2, 2, 4)
+    PLAINS = ("P", "Plains", 1, 1, 1)
+    FOREST = ("F", "Forest", 2, 1, 1)
+    MOUNTAIN = ("M", "Mountain", 4, 2, 2)
+    DESERT = ("D", "Desert", 2, 2, 4)
     SWAMP = ("S", "Swamp", 3, 3, 3)
 
     def __init__(self, symbol, name, movement, food, water):

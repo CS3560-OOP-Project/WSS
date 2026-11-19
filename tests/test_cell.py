@@ -21,5 +21,5 @@ tempMap[1][2] = Cell(Terrain.PLAINS, Difficulty.EASY, 10, 10)
 
 for y in range(10):
     for x in range(10):
-        print(tempMap[y][x].get_symbol(), end=" ")
+        print(f"{tempMap[y][x].get_symbol():^4}", end="")
     print()
