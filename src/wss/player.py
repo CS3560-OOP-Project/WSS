@@ -57,7 +57,7 @@ class Player:
             and self.food >= terrain.food
         )
     
-    def move(self, map: map, direction: Direction) -> bool:
+    def move(self, map, direction: Direction) -> bool:
         "Deduct movement, water, & food costs and update player (x, y) coords"
         target_x = self.x + direction.dx
         target_y = self.y + direction.dy

@@ -33,7 +33,7 @@ def run_tests():
 
     #test 1: move east onto (1,0), collect bonus, and trade with trader
     print('\n--- Test 1: Passable Move + bonus pickup + trader interaction ---')
-    action_1 = brain.makeMove(player, game_map=game_map)
+    action_1 = brain.make_move(player, game_map=game_map)
     print(f'action taken: {action_1}')
     print(f'position: {player.position()}, stats: {player.fetchInfo()}')
     assert player.position() == (1, 0), 'player should have moved to (1, 0)'
@@ -43,7 +43,7 @@ def run_tests():
     #set strengh to 3 so mountain is impassable, while above the <=2 rest threshold
     print('\n--- Test 2: impassable terrain Fallback (Mountain cost 4 > strength 3) ---')
     player.strength = 3
-    action_2 = brain.makeMove(player, game_map=game_map)
+    action_2 = brain.make_move(player, game_map=game_map)
     print(f'action taken: {action_2}')
     print(f'position: {player.position()}, Stats: {player.fetchInfo()}')
     assert action_2 == 'REST', f'Expected REST when target terrain is impassable, got {action_2}'
@@ -53,7 +53,7 @@ def run_tests():
     #test 3: low energy/resource check = rest immediatly before scanning vision
     print('\n--- Test 3: Critically Low Vitals -> immediate rest ---')
     player.strength = 1
-    action_3 = brain.makeMove(player, game_map = game_map)
+    action_3 = brain.make_move(player, game_map = game_map)
     print(f'Action taken: {action_3}')
     print(f'Position:{player.position()}, stats: {player.fetchInfo()}')
     assert action_3 == 'REST', f'expected REST when strength <= 2, got {action_3}'
