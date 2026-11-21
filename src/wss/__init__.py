@@ -5,6 +5,6 @@ from .player import Player
 from .resources import ResourceBundle
 from .terrain import Terrain
 from .trader import TradeOffer, Trader, TradeResponse
-from .game import Difficulty
+from .game import Difficulty, Game
 
-__all__ = ["Brain","Map","Cell","Player","ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty"]
+__all__ = ["Brain","Map","Cell","Player","ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty", "Game"]
