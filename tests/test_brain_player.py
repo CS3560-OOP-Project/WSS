@@ -3,7 +3,7 @@ from wss.terrain import Terrain
 from wss.game import Difficulty
 from wss.resources import ResourceBundle
 from wss.trader import HelpfulTrader
-from wss.player import Player, Direction
+from wss.player import Player, Direction, BalancedPlayer, ScoutPlayer, ToughPlayer
 from wss.brain import Brain
 from wss.brain import Brain, CautiousBrain, AggressiveBrain, ResourceSeekingBrain
 
@@ -98,9 +98,27 @@ def test_brain_strategies():
     seeker_p = Player(10, 10, 10, vision=vision, brain=ResourceSeekingBrain())
     seeker_p.x, seeker_p.y = 1, 1  # Start at (1, 1) so NE -> (2, 0) is in bounds
     assert seeker_p.brain.makeMove(seeker_p, game_map=game_map) in ("MOVED_NE", "REST")
-
+    
     print("all brain subclass tests passed")
+
+def test_player_types():
+    print("\n--- Test 6: Player Type Subclasses (Issue #13) ---")
+    balanced = BalancedPlayer(brain=Brain())
+    scout = ScoutPlayer(brain=AggressiveBrain())
+    hardy = ToughPlayer(brain=CautiousBrain())
+
+    assert balanced.fetchInfo() == {"strength": 12, "water": 12, "food": 12, "gold": 0}
+    assert scout.fetchInfo() == {"strength": 16, "water": 9, "food": 9, "gold": 0}
+    assert hardy.fetchInfo() == {"strength": 8, "water": 16, "food": 16, "gold": 0}
+
+    # make sure each subclass turns correctly with its brain
+    game_map = build_test_map()
+    assert scout.brain.makeMove(scout, game_map=game_map) == "MOVED_E"
+    assert hardy.brain.makeMove(hardy, game_map=game_map) == "MOVED_E"
+
+    print("all player type subclasses passed")
 
 if __name__ == "__main__":
     run_tests()
     test_brain_strategies()
+    test_player_types()
