@@ -117,4 +117,19 @@ class Player:
             else:
                 break
         return False
-    
+
+
+class BalancedPlayer(Player):
+    'basic player with the same strength/water/food'
+    def __init__(self, maxStrength: int = 12, maxWater: int = 12, maxFood: int = 12, vision=None, brain=None):
+        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
+
+class ScoutPlayer(Player):
+    'player with high stamina for crossing harder terrains, with smaller food/water capacity'
+    def __init__(self, maxStrength: int = 16, maxWater: int = 9, maxFood: int = 9, vision=None, brain=None):
+        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
+
+class ToughPlayer(Player):
+    'endurance player with alot of food/water reserves, but lower strength'
+    def __init__(self, maxStrength: int = 8, maxWater: int = 16, maxFood: int = 16, vision=None, brain=None):
+        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
