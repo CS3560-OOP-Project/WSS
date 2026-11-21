@@ -5,6 +5,8 @@ from wss.resources import ResourceBundle
 from wss.trader import HelpfulTrader
 from wss.player import Player, Direction
 from wss.brain import Brain
+from wss.brain import Brain, CautiousBrain, AggressiveBrain, ResourceSeekingBrain
+
 
 def build_test_map():
     "create a 4x4 plains map with bonus, trader, and an impasable mountain "
@@ -66,5 +68,39 @@ def run_tests():
 
     print('\nall brain and player tests passed')
 
+# for now to test cases until vision.py is done
+class MockVision:
+    def closestWater(self):
+        return [Direction.S]
+    def closestFood(self):
+        return [Direction.SE]
+    def closestGold(self):
+        return [Direction.NE]
+    def easiestPath(self):
+        return [Direction.E]
+
+def test_brain_strategies():
+    print('\n --- Test 5: brain strategy subclasses ---')
+    game_map = build_test_map()
+    vision = MockVision()
+
+    #cautious brain rests early when strength <= 40%
+    cautious_p = Player(10, 10, 10, vision = vision, brain = CautiousBrain())
+    cautious_p.strength = 4
+    assert cautious_p.brain.makeMove(cautious_p, game_map=game_map) == "REST"
+
+    #aggressive brain moves east when strength is low
+    aggressive_p = Player(10, 10, 10, vision=vision, brain=AggressiveBrain())
+    aggressive_p.strength = 2
+    assert aggressive_p.brain.makeMove(aggressive_p, game_map=game_map) == "MOVED_E"
+
+    # resourceseeking brain follows vision towards gold when vitals are high
+    seeker_p = Player(10, 10, 10, vision=vision, brain=ResourceSeekingBrain())
+    seeker_p.x, seeker_p.y = 1, 1  # Start at (1, 1) so NE -> (2, 0) is in bounds
+    assert seeker_p.brain.makeMove(seeker_p, game_map=game_map) in ("MOVED_NE", "REST")
+
+    print("all brain subclass tests passed")
+
 if __name__ == "__main__":
     run_tests()
+    test_brain_strategies()
