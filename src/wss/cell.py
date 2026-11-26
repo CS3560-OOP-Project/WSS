@@ -41,7 +41,7 @@ class Cell:
     
     def get_symbol(self):
         if self.player_on_cell:
-            return "P"
+            return "@"
         return self.terrain.symbol
 
     def get_bonus(self):

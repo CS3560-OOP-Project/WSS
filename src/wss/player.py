@@ -24,7 +24,7 @@ class Player:
         self.maxWater = maxWater
         self.maxFood = maxFood
 
-        self.symbol = "👤"
+        self.symbol = "@"
 
         self.strength = maxStrength
         self.water = maxWater
@@ -143,10 +143,3 @@ class ToughPlayer(Player):
     'endurance player with alot of food/water reserves, but lower strength'
     def __init__(self, maxStrength: int = 8, maxWater: int = 16, maxFood: int = 16, vision=None, brain=None):
         super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
-
-    def get_symbol(self):
-        return self.symbol
-    
-    def set_position(self, x, y):
-        self.x = x
-        self.y = y

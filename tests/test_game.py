@@ -1,6 +1,6 @@
 from wss import *
 
-game_map = Map(Difficulty.EASY, 10)
+game_map = Map(Difficulty.EASY, 10, 5)
 
 player = Player(
     maxStrength=20,
@@ -11,3 +11,4 @@ player = Player(
 game = Game(player, game_map)
 
 game.print_map()
+game.print_player_data()

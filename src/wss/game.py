@@ -34,11 +34,11 @@ class Game:
         self.player = player
         self.game_map = game_map
 
-        # Start the player on the west
+        # Start the player on the west and middle
         self.game_map.place_player(
             self.player,
             x=0,
-            y=self.game_map.size // 2
+            y=self.game_map.size_y // 2
         )
 
     def move_player(self, direction):
@@ -64,3 +64,11 @@ class Game:
     
     def print_map(self):
         self.game_map.print_map()
+
+    def print_player_data(self):
+        result = (
+            f"Food:     {self.player.food}/{self.player.maxFood}\n"
+            f"Water:    {self.player.water}/{self.player.maxWater}\n"
+            f"Strength: {self.player.strength}/{self.player.maxStrength}"
+        )
+        print(result)
