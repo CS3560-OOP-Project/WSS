@@ -3,11 +3,11 @@ from enum import Enum
 class Difficulty(Enum):
     """Represents the difficulty level and its game bonuses."""
 
-    # NUMBER, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
+    # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
     # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
-    EASY =      (1, 0.20, 0.05, 0.60)
-    MEDIUM =    (2, 0.12, 0.03, 0.40)
-    HARD =      (3, 0.07, 0.02, 0.25)
+    EASY =      ("EASY", 0.20, 0.05, 0.60)
+    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40)
+    HARD =      ("HARD", 0.07, 0.02, 0.25)
 
     def __init__(
         self,
