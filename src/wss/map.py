@@ -3,7 +3,7 @@ from .game import Difficulty
 from .terrain import Terrain
 from .player import Player
 
-from colorama import Fore, Style, init
+from colorama import Fore, Style, init, Back
 
 init(autoreset=True)
 
@@ -12,7 +12,7 @@ BIOME_COLORS = {
     "DESERT": Fore.YELLOW,
     "MOUNTAIN": Fore.WHITE,
     "PLAINS": Fore.LIGHTGREEN_EX,
-    "WATER": Fore.BLUE,
+    # "WATER": Fore.BLUE,
     "SWAMP": Fore.LIGHTBLACK_EX,
 }
 
@@ -30,7 +30,12 @@ class Map:
             for x in range(size_x):
                 #TODO Custom Terrain randomness
                 row.append(
-                    Cell(Terrain.FOREST, Difficulty.EASY, 10, 10)
+                    Cell(
+                        terrain=Terrain.FOREST, 
+                        difficulty=Difficulty.EASY, 
+                        max_food=10, 
+                        max_water=10
+                    )
                 )
 
             self.map.append(row)
@@ -52,18 +57,71 @@ class Map:
         self.get_cell(x, y).player_on_cell = True
 
     def print_map(self):
-        for y in range(len(self.map)):
-            for x in range(len(self.map[0])):
-                cell = self.map[y][x]
+        cell_width = 4
 
-                # If Terrain is an Enum, use .name
-                biome_name = cell.terrain.name
-                color = BIOME_COLORS.get(biome_name, Fore.WHITE)
-                # TODO print to the console what biome the player is in, currently it just overwrites it
+        for row in self.map:
+            for cell in row:
+                symbol = cell.get_symbol()
+
+                # Default color is the terrain color
+                style = BIOME_COLORS.get(
+                    cell.terrain.name,
+                    Fore.WHITE
+                )
+
+                # Special objects take priority over terrain
                 if cell.player_on_cell:
-                    color = Fore.WHITE
+                    style = Fore.WHITE + Style.BRIGHT
 
-                symbol = f"{cell.get_symbol():^4}"
-                print(f"{color}{symbol}{Style.RESET_ALL}", end="")
+                elif cell.trader:
+                    style = Fore.BLACK + Back.YELLOW
+
+                elif cell.bonuses.food > 0 and cell.bonuses.water > 0:
+                    style = Fore.LIGHTMAGENTA_EX + Style.BRIGHT
+
+                elif cell.bonuses.food > 0:
+                    style = Fore.LIGHTRED_EX + Style.BRIGHT
+
+                elif cell.bonuses.water > 0:
+                    style = Fore.LIGHTCYAN_EX + Style.BRIGHT
+
+                elif cell.bonuses.gold > 0:
+                    style = Fore.LIGHTYELLOW_EX + Style.BRIGHT
+
+                left_padding = (cell_width - len(symbol)) // 2
+                right_padding = cell_width - len(symbol) - left_padding
+
+                print(
+                    " " * left_padding
+                    + style
+                    + symbol
+                    + Style.RESET_ALL
+                    + " " * right_padding,
+                    end=""
+                )
 
             print()
+
+
+    def print_legend(self):
+        print()
+        print(Fore.CYAN + Style.BRIGHT + "LEGEND" + Style.RESET_ALL)
+
+        print(
+            f"Terrain: "
+            f"{BIOME_COLORS['FOREST']}F{Style.RESET_ALL} Forest   "
+            f"{BIOME_COLORS['DESERT']}D{Style.RESET_ALL} Desert   "
+            f"{BIOME_COLORS['MOUNTAIN']}M{Style.RESET_ALL} Mountain   "
+            f"{BIOME_COLORS['PLAINS']}P{Style.RESET_ALL} Plains   "
+            f"{BIOME_COLORS['SWAMP']}S{Style.RESET_ALL} Swamp"
+        )
+
+        print(
+            f"Items:   "
+            f"{Fore.WHITE + Style.BRIGHT}@{Style.RESET_ALL} Player   "
+            f"{Fore.BLACK + Back.YELLOW}T{Style.RESET_ALL} Trader   "
+            f"{Fore.LIGHTRED_EX + Style.BRIGHT}F{Style.RESET_ALL} Food   "
+            f"{Fore.LIGHTCYAN_EX + Style.BRIGHT}W{Style.RESET_ALL} Water   "
+            f"{Fore.LIGHTYELLOW_EX + Style.BRIGHT}${Style.RESET_ALL} Gold   "
+            f"{Fore.LIGHTMAGENTA_EX + Style.BRIGHT}*{Style.RESET_ALL} Food/Water"
+        )

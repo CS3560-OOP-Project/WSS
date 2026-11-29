@@ -92,10 +92,12 @@ def main():
     clear_screen()
     banner()
     welcome() 
+
     # GAME START
     game_map = Map(difficulty, map_width, map_height)
     game = Game(player, game_map)
     game.print_map()
+    game.print_legend()
     game.print_player_data()
 
 

@@ -1,4 +1,5 @@
 from enum import Enum
+from colorama import Fore, Style, init, Back
 
 class Difficulty(Enum):
     """Represents the difficulty level and its game bonuses."""
@@ -23,6 +24,7 @@ class Difficulty(Enum):
         self.bundle_ratio = bundle_ratio
 
     def __str__(self):
+        # Returns the difficulty name
         return str(self.value[0])
 
     
@@ -64,11 +66,21 @@ class Game:
     
     def print_map(self):
         self.game_map.print_map()
-
+    def print_legend(self):
+        self.game_map.print_legend()
+        
     def print_player_data(self):
-        result = (
-            f"Food:     {self.player.food}/{self.player.maxFood}\n"
-            f"Water:    {self.player.water}/{self.player.maxWater}\n"
-            f"Strength: {self.player.strength}/{self.player.maxStrength}"
-        )
-        print(result)
+        x, y = self.player.position()
+        current_cell = self.game_map.get_cell(x, y)
+        biome = current_cell.terrain.display_name
+
+        print()
+        print(Fore.CYAN + Style.BRIGHT + "PLAYER STATUS" + Style.RESET_ALL)
+        print("+-----------------------------+")
+        print(f"| Biome:    {biome:<17} |")
+        print(f"| Position: ({x}, {y}){' ':<12}|")
+        print(f"| Food:     {self.player.food}/{self.player.maxFood:<14} |")
+        print(f"| Water:    {self.player.water}/{self.player.maxWater:<14} |")
+        print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
+        print("+-----------------------------+")
+    

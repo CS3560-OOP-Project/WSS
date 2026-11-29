@@ -24,7 +24,7 @@ class TradeResponse(Enum):
 
 @dataclass
 class Trader:
-    symbol: str = "🧑‍🌾"
+    symbol: str = "T"
     blocked: bool = False
     round: int = 0
     maxRounds: int = 3
