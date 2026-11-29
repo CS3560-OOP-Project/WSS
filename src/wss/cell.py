@@ -10,6 +10,11 @@ import math
 
 @dataclass
 class Cell:
+    """Represents one square on the game map.
+
+    A cell contains a terrain type and may contain resource bonuses,
+    a trader, or the player.
+    """
     terrain: Terrain
     bonuses: ResourceBundle = None
     trader: Trader = None
@@ -17,11 +22,18 @@ class Cell:
 
     def __init__(
         self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
-        """Create a cell and generate resource bonuses."""
+        """Create a cell and randomly generate its contents.
+
+        Args:
+            terrain: The terrain type for this cell.
+            difficulty: Difficulty settings that control spawning.
+            max_food: Maximum food capacity used to calculate bonuses.
+            max_water: Maximum water capacity used to calculate bonuses.
+        """
 
         self.terrain = terrain
         self.trader = None
-        self.player_on_cell = False
+        self.player_on_cell: bool = False
 
         bonus_food = 0
         bonus_water = 0
@@ -53,6 +65,10 @@ class Cell:
         )
     
     def get_symbol(self):
+        """Return the symbol that should be displayed for this cell.
+
+        The player takes priority over traders, bonuses, and terrain.
+        """
         if self.player_on_cell:
             return "@"
 
