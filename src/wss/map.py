@@ -5,6 +5,8 @@ from .player import Player
 
 from colorama import Fore, Style, init, Back
 
+import random, math
+
 init(autoreset=True)
 
 BIOME_COLORS = {
@@ -28,17 +30,18 @@ class Map:
         for y in range(size_y):
             row = []
             for x in range(size_x):
-                #TODO Custom Terrain randomness
                 row.append(
                     Cell(
-                        terrain=Terrain.FOREST, 
-                        difficulty=Difficulty.EASY, 
+                        terrain=None, 
+                        difficulty=difficulty, 
                         max_food=10, 
                         max_water=10
                     )
                 )
 
             self.map.append(row)
+
+        self.generateBiomes(difficulty)
 
     def in_bounds(self, x, y):
         return (
@@ -125,3 +128,58 @@ class Map:
             f"{Fore.LIGHTYELLOW_EX + Style.BRIGHT}${Style.RESET_ALL} Gold   "
             f"{Fore.LIGHTMAGENTA_EX + Style.BRIGHT}*{Style.RESET_ALL} Food/Water"
         )
+
+    def pickTerrain(self, difficulty: Difficulty):
+
+        terrainList = list(Terrain)
+        terrainWeights = []
+
+        for terrain in terrainList:
+            cost = terrain.movement + terrain.food + terrain.water
+            weight = (cost ** difficulty.terrain_weight_modifier)
+            terrainWeights.append(weight)
+        return random.choices(terrainList, weights=terrainWeights)[0]
+
+    def findEmptyNeighbors(self, x: int, y: int):
+        validTiles = []
+        neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
+
+        for x, y in neighbors:
+            if self.in_bounds(x, y) and self.map[y][x].terrain is None:
+                validTiles.append((x, y))
+        return validTiles
+
+    def generateBiomes(self, difficulty:Difficulty):
+        availableTiles = self.size_x * self.size_y
+        numOfSeeds = math.ceil(availableTiles / random.randrange(8,14))
+
+        for _ in range(numOfSeeds):
+            x = random.randrange(self.size_x)
+            y = random.randrange(self.size_y)
+            seed = self.map[y][x]
+
+            if seed.terrain is None:
+                availableTiles -= 1
+
+            seed.terrain = self.pickTerrain(difficulty)
+            seed.speed = random.uniform(0.1, 1)
+
+        while availableTiles > 0:
+            occupied = []
+
+            for y in range(self.size_y):
+                for x in range(self.size_x):
+                    cell = self.map[y][x]
+                    if cell.terrain is not None and random.random() < cell.speed:
+                        openTiles = self.findEmptyNeighbors(x, y)
+                        if openTiles:
+                            openX, openY = random.choice(openTiles)
+                            occupied.append((openX, openY, cell))
+
+            for openX, openY, cell, in occupied:
+                target = self.map[openY][openX]
+            
+                if target.terrain is None:
+                    target.terrain = cell.terrain
+                    target.speed = cell.speed
+                    availableTiles -= 1

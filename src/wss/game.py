@@ -4,24 +4,26 @@ from colorama import Fore, Style, init, Back
 class Difficulty(Enum):
     """Represents the difficulty level and its game bonuses."""
 
-    # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
+    # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio, Terrain Weight Modifier
     # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
-    EASY =      ("EASY", 0.20, 0.05, 0.60)
-    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40)
-    HARD =      ("HARD", 0.07, 0.02, 0.25)
+    EASY =      ("EASY", 0.20, 0.05, 0.60, -1.5)
+    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40, -0.75)
+    HARD =      ("HARD", 0.07, 0.02, 0.25, -0.1)
 
     def __init__(
         self,
         number: int,
         resource_spawn_chance: float,
         trader_chance: float,
-        bundle_ratio: float
+        bundle_ratio: float,
+        terrain_weight_modifier: float
     ):
         """Initialize a difficulty level."""
         self.number = number
         self.resource_spawn_chance = resource_spawn_chance
         self.trader_chance = trader_chance
         self.bundle_ratio = bundle_ratio
+        self.terrain_weight_modifier = terrain_weight_modifier
 
     def __str__(self):
         # Returns the difficulty name

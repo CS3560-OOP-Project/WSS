@@ -31,6 +31,7 @@ class Cell:
             max_water: Maximum water capacity used to calculate bonuses.
         """
 
+        self.growthSpeed = 0
         self.terrain = terrain
         self.trader = None
         self.player_on_cell: bool = False
