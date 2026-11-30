@@ -40,6 +40,10 @@ class Brain:
         def in_bounds(x, y):
             if game_map is None:
                 return True
+            if hasattr(game_map, "in_bounds"):
+                return game_map.in_bounds(x, y)
+            if hasattr(game_map, "size_x") and hasattr(game_map, "size_y"):
+                return 0 <= x < game_map.size_x and 0 <= y < game_map.size_y
             if hasattr(game_map, "width") and hasattr(game_map, "height"):
                 return 0 <= x < game_map.width and 0 <= y < game_map.height
             return 0 <= y < len(game_map) and 0 <= x < len(game_map[0])

@@ -1,4 +1,6 @@
 from wss import *
+from wss.brain import Brain, CautiousBrain, AggressiveBrain, ResourceSeekingBrain
+from wss.vision import Vision, FocusedVision, CautiousVision, KeenEyedVision, FarSightVision
 import os
 
 def banner() -> None:
@@ -73,6 +75,29 @@ def main():
 
     print(f"Selected player: {player.__class__.__name__}\n")
 
+    # brain selection
+    brain_selection = {
+        "1": Brain,
+        "2": CautiousBrain,
+        "3": AggressiveBrain,
+        "4": ResourceSeekingBrain,
+    }
+    while True:
+        user_input_brain = input(
+            "Select a brain strategy:\n"
+            "1. Base Brain\n"
+            "2. Cautious Brain\n"
+            "3. Aggressive Brain\n"
+            "4. Resource-Seeking Brain\n"
+            "Selection: "
+        ).strip()
+
+        if user_input_brain in brain_selection:
+            player.brain = brain_selection[user_input_brain]()
+            break
+
+        input("Invalid selection, try again.\nPress Enter to continue...")
+
     # Map Size
     while True:
         try:
@@ -95,11 +120,34 @@ def main():
 
     # GAME START
     game_map = Map(difficulty, map_width, map_height)
+    player.vision = KeenEyedVision(player, game_map)
     game = Game(player, game_map)
-    game.print_map()
-    game.print_legend()
-    game.print_player_data()
 
+    turn = 0
+    while player.x < map_width - 1 and player.water > 0 and player.food > 0:
+        clear_screen()
+        banner()
+        print(f"Turn {turn} | {player.__class__.__name__} | {player.brain.__class__.__name__} | {player.vision.__class__.__name__}")
+        game.print_map()
+        game.print_legend()
+        game.print_player_data()
+
+        cmd = input("\nPress Enter for next turn (or 'q' to quit): ").strip().lower()
+        if cmd == "q":
+            break
+
+        action = player.brain.makeMove(player, game_map=game_map)
+        print(f"Last action: {action}")
+        turn += 1
+
+    clear_screen()
+    banner()
+    game.print_map()
+    game.print_player_data()
+    if player.x >= map_width - 1:
+        print(f"\nVictory! Reached the East edge in {turn} turns!")
+    elif player.water <= 0 or player.food <= 0:
+        print(f"\nGame Over on turn {turn}: Player ran out of food or water.")
 
 main()
 

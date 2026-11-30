@@ -62,7 +62,10 @@ class Player:
         target_x = self.x + direction.dx
         target_y = self.y + direction.dy
 
-        if hasattr(map, "cellAt"):
+        if hasattr(map, "get_cell"):
+            target_cell = map.get_cell(target_x, target_y)
+            current_cell = map.get_cell(self.x, self.y)
+        elif hasattr(map, "cellAt"):
             target_cell = map.cellAt(target_x, target_y)
             current_cell = map.cellAt(self.x, self.y)
         else:
@@ -77,10 +80,16 @@ class Player:
         self.water -= terrain.water
         self.food -= terrain.food
 
-        current_cell.playerOnCell = False
+        if hasattr(current_cell, "playerOnCell"):
+            current_cell.playerOnCell = False
+            target_cell.playerOnCell = True
+        if hasattr(current_cell, "player"):
+            current_cell.player = None
+            target_cell.player = self
+
+
         self.x = target_x
         self.y = target_y
-        target_cell.playerOnCell = True
         return True
 
     def rest(self, current_terrain: Terrain = Terrain.PLAINS):
@@ -121,7 +130,7 @@ class Player:
             else:
                 break
         return False
-      
+    
     def get_symbol(self):
         return self.symbol
 
