@@ -58,21 +58,17 @@ class Player:
         )
     
     def move(self, map, direction: Direction) -> bool:
-        "Deduct movement, water, & food costs and update player (x, y) coords"
+        "Deduct movement, water, and food costs, then move to the target cell."
         target_x = self.x + direction.dx
         target_y = self.y + direction.dy
 
-        if hasattr(map, "get_cell"):
-            target_cell = map.get_cell(target_x, target_y)
-            current_cell = map.get_cell(self.x, self.y)
-        elif hasattr(map, "cellAt"):
-            target_cell = map.cellAt(target_x, target_y)
-            current_cell = map.cellAt(self.x, self.y)
-        else:
-            target_cell = map[target_y][target_x]
-            current_cell = map[self.y][self.x]
+        if not map.in_bounds(target_x, target_y):
+            return False
 
+        current_cell = map.get_cell(self.x, self.y)
+        target_cell = map.get_cell(target_x, target_y)
         terrain = target_cell.terrain
+
         if not self.canEnter(terrain):
             return False
 
@@ -80,14 +76,8 @@ class Player:
         self.water -= terrain.water
         self.food -= terrain.food
 
-        if hasattr(current_cell, "playerOnCell"):
-            current_cell.playerOnCell = False
-            target_cell.playerOnCell = True
-        if hasattr(current_cell, "player"):
-            current_cell.player = None
-            target_cell.player = self
-
-
+        current_cell.player_on_cell = False
+        target_cell.player_on_cell = True
         self.x = target_x
         self.y = target_y
         return True
