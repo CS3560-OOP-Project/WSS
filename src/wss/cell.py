@@ -52,7 +52,7 @@ class Cell:
 
         # Gold bonus
         if random.random() < difficulty.resource_spawn_chance:
-            bonus_gold = int(1 * difficulty.bundle_ratio)
+            bonus_gold = bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
 
         # Trader Spawning
         if random.random() < difficulty.trader_chance:
