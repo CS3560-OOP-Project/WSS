@@ -80,6 +80,7 @@ class Game:
     def print_legend(self):
         self.game_map.print_legend()
         
+
     def print_player_data(self):
         x, y = self.player.position()
         current_cell = self.game_map.get_cell(x, y)
@@ -89,13 +90,13 @@ class Game:
         print(Fore.CYAN + Style.BRIGHT + "PLAYER STATUS" + Style.RESET_ALL)
         print("+-----------------------------+")
         print(f"| Biome:    {biome:<17} |")
-        print(f"| Position: ({x}, {y}){' ':<12}|")
-        print(f"| Food:     {self.player.food}/{self.player.maxFood:<14} |")
-        print(f"| Water:    {self.player.water}/{self.player.maxWater:<14} |")
-        print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
+        print(f"| Position: {f'({x}, {y})':<17} |")
+        print(f"| Food:     {f'{self.player.food}/{self.player.maxFood}':<17} |")
+        print(f"| Water:    {f'{self.player.water}/{self.player.maxWater}':<17} |")
+        print(f"| Strength: {f'{self.player.strength}/{self.player.maxStrength}':<17} |")
         print(f"| Gold:     {self.player.gold:<17} |")
         print("+-----------------------------+")
-    
+
     def current_trader(self):
         """Return the trader at the player's current cell, if one exists."""
         x, y = self.player.position()
