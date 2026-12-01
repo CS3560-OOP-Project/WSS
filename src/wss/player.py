@@ -62,11 +62,18 @@ class Player:
         target_x = self.x + direction.dx
         target_y = self.y + direction.dy
 
-        if not map.in_bounds(target_x, target_y):
-            return False
-
-        current_cell = map.get_cell(self.x, self.y)
-        target_cell = map.get_cell(target_x, target_y)
+        if hasattr(map, "in_bounds"):
+            if not map.in_bounds(target_x, target_y):
+                return False
+        else:
+            if not(0 <= target_y < len(map) and 0 <= target_x < len(map[0])):
+                return False
+        if hasattr(map, "get_cell"):
+            current_cell = map.get_cell(self.x, self.y)
+            target_cell = map.get_cell(target_x, target_y)
+        else:
+            current_cell = map[self.y][self.x]
+            target_cell = map[target_y][target_x]
         terrain = target_cell.terrain
 
         if not self.canEnter(terrain):
