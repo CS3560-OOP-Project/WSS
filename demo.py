@@ -137,7 +137,7 @@ def main():
                 cmd = input("You have wondered upon a trader!\nWould you like to start a trade? (y/n): ").lower().strip()
                 if cmd == "y":
                     # Begin Trade
-                    print("Handle Trade.")
+                    game.run_trade()
                     break
                 elif cmd == "n":
                     # Continue game

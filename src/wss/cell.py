@@ -1,3 +1,4 @@
+
 from .resources import ResourceBundle
 from .trader import Trader, HelpfulTrader, ImpatientTrader
 from .terrain import Terrain
@@ -8,40 +9,34 @@ from enum import Enum
 import random
 import math
 
+
 @dataclass
 class Cell:
-    """Represents one square on the game map.
+    """Represents one square on the game map."""
 
-    A cell contains a terrain type and may contain resource bonuses,
-    a trader, or the player.
-    """
     terrain: Terrain
     bonuses: ResourceBundle = None
     trader: Trader = None
     player_on_cell: bool = False
 
     def __init__(
-        self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
-        """Create a cell and randomly generate its contents.
-
-        Args:
-            terrain: The terrain type for this cell.
-            difficulty: Difficulty settings that control spawning.
-            max_food: Maximum food capacity used to calculate bonuses.
-            max_water: Maximum water capacity used to calculate bonuses.
-        """
+        self,
+        terrain: Terrain,
+        difficulty: Difficulty,
+        max_food: int,
+        max_water: int
+    ):
+        """Generate cell contents based on terrain and difficulty."""
 
         self.growthSpeed = 0
         self.terrain = terrain
         self.trader = None
-        self.player_on_cell: bool = False
+        self.player_on_cell = False
 
         bonus_food = 0
         bonus_water = 0
         bonus_gold = 0
 
-
-        # Decide bonuses
         # Food bonus
         if random.random() < difficulty.resource_spawn_chance:
             bonus_food = int(max_food * difficulty.bundle_ratio)
@@ -52,27 +47,69 @@ class Cell:
 
         # Gold bonus
         if random.random() < difficulty.resource_spawn_chance:
-            bonus_gold = bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
+            bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
 
-        # Trader Spawning
+        # Trader spawning
         if random.random() < difficulty.trader_chance:
-            if self.player_on_cell: return # Handle condition where trader spawns on player
-            self.trader = Trader()
+            if not self.player_on_cell:
+                self.trader = self.spawn_trader(difficulty)
 
         self.bonuses = ResourceBundle(
             food=bonus_food,
             water=bonus_water,
             gold=bonus_gold
         )
-    
+
+    @staticmethod
+    def spawn_trader(difficulty: Difficulty) -> Trader:
+        """Spawn a trader based on the selected difficulty."""
+
+        trader_weights = {
+            Difficulty.EASY: [
+                (HelpfulTrader, 60),
+                (Trader, 35),
+                (ImpatientTrader, 5)
+            ],
+
+            Difficulty.MEDIUM: [
+                (HelpfulTrader, 30),
+                (Trader, 45),
+                (ImpatientTrader, 25)
+            ],
+
+            Difficulty.HARD: [
+                (HelpfulTrader, 10),
+                (Trader, 35),
+                (ImpatientTrader, 55)
+            ]
+        }
+
+        available_traders = trader_weights[difficulty]
+
+        trader_types = [
+            trader_type
+            for trader_type, weight in available_traders
+        ]
+
+        weights = [
+            weight
+            for trader_type, weight in available_traders
+        ]
+
+        selected_trader = random.choices(
+            trader_types,
+            weights=weights,
+            k=1
+        )[0]
+
+        return selected_trader()
+
     def has_trader(self):
         return self.trader is not None
 
     def get_symbol(self):
-        """Return the symbol that should be displayed for this cell.
+        """Return the symbol for this cell."""
 
-        The player takes priority over traders, bonuses, and terrain.
-        """
         if self.player_on_cell:
             return "@"
 
@@ -95,9 +132,6 @@ class Cell:
 
     def get_bonus(self):
         return self.bonuses
-    
+
     def get_terrain(self):
         return tuple(self.terrain)
-
-
-

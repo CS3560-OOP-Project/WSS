@@ -102,6 +102,12 @@ class Player:
                 f"Water: +{bonuses.water}"
                 f"Gold: +{bonuses.gold}"
             )
+            
+    def apply_trade(self, offer: TradeOffer) -> None:
+        """Apply an accepted trade offer to the player's resources."""
+        self.food = min(self.maxFood, self.food - offer.offered.food + offer.requested.food)
+        self.water = min(self.maxWater, self.water - offer.offered.water + offer.requested.water)
+        self.gold = self.gold - offer.offered.gold + offer.requested.gold
 
     def trade(self, trader: Trader) -> bool:
         "start trade negotiate"

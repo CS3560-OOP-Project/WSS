@@ -1,5 +1,7 @@
 from enum import Enum
 from colorama import Fore, Style, init, Back
+from .resources import ResourceBundle
+from .trader import TradeOffer, TradeResponse
 
 class Difficulty(Enum):
     """Represents the difficulty level and its game bonuses."""
@@ -65,7 +67,7 @@ class Game:
         messages = self.player.collect_items(destination.items)
 
         return messages
-    
+
     def player_is_on_trader_cell(self) -> bool:
         x, y = self.player.position()
         current_cell = self.game_map.get_cell(x, y)
@@ -93,3 +95,98 @@ class Game:
         print(f"| Gold:     {self.player.gold:<17} |")
         print("+-----------------------------+")
     
+    def current_trader(self):
+        """Return the trader at the player's current cell, if one exists."""
+        x, y = self.player.position()
+        cell = self.game_map.get_cell(x, y)
+        return cell.trader if cell.has_trader() else None
+
+    def print_bundle(self, label, bundle) -> None:
+        print(f"{label}: food={bundle.food}, water={bundle.water}, gold={bundle.gold}")
+
+    def ask_resource_bundle(self, prompt: str):
+        print(prompt)
+        while True:
+            try:
+                food = int(input("  Food: "))
+                water = int(input("  Water: "))
+                gold = int(input("  Gold: "))
+                if min(food, water, gold) < 0:
+                    raise ValueError
+                return ResourceBundle(food=food, water=water, gold=gold)
+            except ValueError:
+                print("Enter non-negative whole numbers.")
+
+    
+    def run_trade(self) -> None:
+        trader = self.current_trader()
+
+        if trader is None:
+            print("There is no trader on this cell.")
+            return
+
+        if trader.blocked:
+            print("This trader will not negotiate any further.")
+            return
+
+        # Start a new negotiation.
+        trader.round = 0
+        print(f"You are trading with a trader [{trader.__class__.__name__}]")
+        while not trader.blocked:
+            offered = self.ask_resource_bundle("What will you offer?")
+            requested = self.ask_resource_bundle("What do you want in return?")
+
+            offer = TradeOffer(offered=offered, requested=requested)
+
+            while True:
+                self.print_bundle("Your offer", offer.offered)
+                self.print_bundle("Requested", offer.requested)
+                print()
+
+                if not offer.is_valid(self.player):
+                    print("You cannot afford that offer.")
+                    break
+
+                response = trader.evaluate(offer)
+
+                if response == TradeResponse.ACCEPT:
+                    self.player.apply_trade(offer)
+                    print("Trade completed!")
+                    return
+
+                if response == TradeResponse.DENY:
+                    print("The trader rejected the trade.")
+                    return
+
+                counter = trader.create_counter_offer(offer)
+
+                print("The trader made a counter-offer:")
+                self.print_bundle("You give", counter.offered)
+                self.print_bundle("You receive", counter.requested)
+
+                decision = input(
+                    "Accept the counter-offer? (y/n): "
+                ).strip().lower()
+
+                print()
+
+                if decision == "y":
+                    if not counter.is_valid(self.player):
+                        print("You cannot afford the counter-offer.")
+                        break
+
+                    self.player.apply_trade(counter)
+                    print("Trade completed!")
+                    return
+
+                print("Counter-offer declined.")
+
+                if trader.round >= trader.maxRounds:
+                    trader.blocked = True
+                    print("The trader is tired of negotiating.")
+                    return
+
+                print("\nThe trader is willing to hear another offer!")
+                break
+
+        print("The trader will not negotiate any further.")
