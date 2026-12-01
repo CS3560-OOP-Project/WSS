@@ -114,7 +114,35 @@ class Vision:
         return self.findPath(targetX, targetY)
 
     def easiestPath(self):
-        return None
+        currentX, currentY = self.player.position()
+        cheapestCell = None
+        lowestCost = None
+
+        for dx, dy in self.tilesInRange():
+            x = currentX + dx
+            y = currentY + dy
+
+            if self.map.in_bounds(x, y):
+                cost = 0
+                moveX = currentX
+                moveY = currentY
+
+                for move in self.findPath(x, y):
+                    moveX = moveX + move.dx
+                    moveY = moveY + move.dy
+                    cost = cost + self.map.get_cell(moveX, moveY).terrain.movement
+
+                if cheapestCell is None or cost < lowestCost:
+                    cheapestCell = x, y
+                    lowestCost = cost
+                elif cost == lowestCost and x > cheapestCell[0]:
+                    cheapestCell = x, y
+
+        if cheapestCell is None:
+            return None
+
+        targetX, targetY = cheapestCell
+        return self.findPath(targetX, targetY)
 
     def findPath(self, targetX, targetY):
         """
