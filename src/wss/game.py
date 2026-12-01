@@ -66,6 +66,12 @@ class Game:
 
         return messages
     
+    def player_is_on_trader_cell(self) -> bool:
+        x, y = self.player.position()
+        current_cell = self.game_map.get_cell(x, y)
+
+        return current_cell.has_trader()
+
     def print_map(self):
         self.game_map.print_map()
     def print_legend(self):
@@ -84,5 +90,6 @@ class Game:
         print(f"| Food:     {self.player.food}/{self.player.maxFood:<14} |")
         print(f"| Water:    {self.player.water}/{self.player.maxWater:<14} |")
         print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
+        print(f"| Gold:     {self.player.gold:<17} |")
         print("+-----------------------------+")
     

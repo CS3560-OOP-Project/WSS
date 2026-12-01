@@ -60,9 +60,9 @@ def main():
     while True:
         user_input_player = input(
             "Select a player:\n"
-            "1. Balanced Player\n"
-            "2. Scout Player\n"
-            "3. Tough Player\n"
+            "1. Balanced Player (food=12, water=12, strength=12)\n"
+            "2. Scout Player (food=9, water=9, strength=16)\n"
+            "3. Tough Player (food=16, water=16, strength=8)\n"
             "Selection: "
         ).strip()
 
@@ -131,6 +131,20 @@ def main():
         game.print_map()
         game.print_legend()
         game.print_player_data()
+
+        if game.player_is_on_trader_cell():
+            while True:
+                cmd = input("You have wondered upon a trader!\nWould you like to start a trade? (y/n): ").lower().strip()
+                if cmd == "y":
+                    # Begin Trade
+                    print("Handle Trade.")
+                    break
+                elif cmd == "n":
+                    # Continue game
+                    break
+                else:
+                    input("Invalid input, press enter to continue...")
+            
 
         cmd = input("\nPress Enter for next turn (or 'q' to quit): ").strip().lower()
         if cmd == "q":

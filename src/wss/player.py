@@ -96,6 +96,12 @@ class Player:
             self.water = min(self.maxWater, self.water + bonuses.water)
             self.gold += bonuses.gold
             cell.bonuses = ResourceBundle(0,0,0)
+            print(
+                f"You have collected:"
+                f"Food: +{bonuses.food}"
+                f"Water: +{bonuses.water}"
+                f"Gold: +{bonuses.gold}"
+            )
 
     def trade(self, trader: Trader) -> bool:
         "start trade negotiate"

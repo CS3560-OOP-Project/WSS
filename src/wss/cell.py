@@ -65,6 +65,9 @@ class Cell:
             gold=bonus_gold
         )
     
+    def has_trader(self):
+        return self.trader is not None
+
     def get_symbol(self):
         """Return the symbol that should be displayed for this cell.
 
