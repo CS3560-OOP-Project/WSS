@@ -7,10 +7,11 @@ class Difficulty(Enum):
     """Represents the difficulty level and its game bonuses."""
 
     # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio, Terrain Weight Modifier
-    # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
-    EASY =      ("EASY", 0.20, 0.05, 0.60, -1.5)
-    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40, -0.75)
-    HARD =      ("HARD", 0.07, 0.02, 0.25, -0.1)
+    # Bundle ratio is used to calculate how much items are in a given bundle based on max
+    #  stats (food,water)
+    EASY =      ("EASY",    0.20, 0.05, 0.60, -1.50)
+    MEDIUM =    ("MEDIUM",  0.12, 0.03, 0.40, -0.75)
+    HARD =      ("HARD",    0.07, 0.02, 0.25, -0.10)
 
     def __init__(
         self,

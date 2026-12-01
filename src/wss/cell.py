@@ -37,6 +37,11 @@ class Cell:
         bonus_water = 0
         bonus_gold = 0
 
+        # Trader spawning
+        if random.random() < difficulty.trader_chance:
+            if not self.player_on_cell:
+                self.trader = self.spawn_trader(difficulty)
+
         # Food bonus
         if random.random() < difficulty.resource_spawn_chance:
             bonus_food = int(max_food * difficulty.bundle_ratio)
@@ -47,12 +52,7 @@ class Cell:
 
         # Gold bonus
         if random.random() < difficulty.resource_spawn_chance:
-            bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
-
-        # Trader spawning
-        if random.random() < difficulty.trader_chance:
-            if not self.player_on_cell:
-                self.trader = self.spawn_trader(difficulty)
+            bonus_gold = max(1, int(3 * difficulty.bundle_ratio))
 
         self.bonuses = ResourceBundle(
             food=bonus_food,
