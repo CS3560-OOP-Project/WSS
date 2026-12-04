@@ -13,42 +13,19 @@ class Brain:
         chosen_dir = Direction.E
         if vision is not None:
             path = None
-            if player.water <= player.maxWater * 0.4 and hasattr(vision, "closestWater"):
+            if player.water <= player.maxWater * 0.4:
                 path = vision.closestWater()
-            elif player.food <= player.maxFood * 0.4 and hasattr(vision, "closestFood"):
+            elif player.food <= player.maxFood * 0.4:
                 path = vision.closestFood()
-            elif hasattr(vision, "easiestPath"):
+            else:
                 path = vision.easiestPath()
             if path:
-                moves = getattr(path, "moves", path)
-                if len(moves) > 0:
-                    chosen_dir = moves[0]
-        return chosen_dir
+                return path[0]
+        return Direction.E
 
     def makeMove(self, player: Player, vision=None, game_map=None):
         vision = vision or player.vision
-
-        def get_cell(x, y):
-            if game_map is None:
-                return None
-            if hasattr(game_map, "cellAt"):
-                return game_map.cellAt(x, y)
-            if hasattr(game_map, "get_cell"):
-                return game_map.get_cell(x, y)
-            return game_map[y][x]
-
-        def in_bounds(x, y):
-            if game_map is None:
-                return True
-            if hasattr(game_map, "in_bounds"):
-                return game_map.in_bounds(x, y)
-            if hasattr(game_map, "size_x") and hasattr(game_map, "size_y"):
-                return 0 <= x < game_map.size_x and 0 <= y < game_map.size_y
-            if hasattr(game_map, "width") and hasattr(game_map, "height"):
-                return 0 <= x < game_map.width and 0 <= y < game_map.height
-            return 0 <= y < len(game_map) and 0 <= x < len(game_map[0])
-        
-        current_cell = get_cell(player.x, player.y)
+        current_cell = game_map.get_cell(player.x, player.y) if game_map else None
         current_terrain = current_cell.terrain if current_cell else Terrain.PLAINS
 
         # check player stats and rest if need to
@@ -61,11 +38,11 @@ class Brain:
         target_y = player.y + chosen_dir.dy
 
         #check map bounds
-        if not in_bounds(target_x, target_y):
+        if game_map is not None and not game_map.in_bounds(target_x, target_y):
             player.rest(current_terrain)
             return "REST"
 
-        target_cell = get_cell(target_x, target_y)
+        target_cell = game_map.get_cell(target_x, target_y) if game_map else None
         target_terrain = target_cell.terrain if target_cell else Terrain.PLAINS
 
         #check if target terrain is passable
@@ -75,7 +52,7 @@ class Brain:
 
         player.move(game_map, chosen_dir)
 
-            #if trader present then trade 
+        #if trader present then trade 
         if target_cell is not None:
             if not target_cell.get_bonus().is_empty():
                 player.collect(target_cell)
@@ -100,21 +77,19 @@ class CautiousBrain(Brain):
     def chooseDirection(self, player: Player, vision=None) -> Direction:
         if vision is not None:
             path = None
-            if player.water <= player.maxWater * 0.6 and hasattr(vision, "closestWater"):
+            if player.water <= player.maxWater * 0.6:
                 path = vision.closestWater()
-            elif player.food <= player.maxFood * 0.6 and hasattr(vision, "closestFood"):
+            elif player.food <= player.maxFood * 0.6:
                 path = vision.closestFood()
-            elif hasattr(vision, "easiestPath"):
+            else:
                 path = vision.easiestPath()
 
             if path:
-                moves = getattr(path, "moves", path)
-                if len(moves) > 0:
-                    return moves[0]
+                return path[0]
         return Direction.E
 
 class AggressiveBrain(Brain):
-    'aggressive move east strategy(move east relentlessly until vitals are near 0)'
+    'aggressive move east strategy'
     def shouldRest(self, player: Player) -> bool:
         return player.strength <= 1 or player.water <= 1 or player.food <= 1
 
@@ -126,19 +101,15 @@ class ResourceSeekingBrain(Brain):
     def chooseDirection(self, player: Player, vision=None) -> Direction:
         if vision is not None:
             path = None
-            if player.water < player.maxWater * 0.7 and hasattr(vision, "closestWater"):
+            if player.water < player.maxWater * 0.7:
                 path = vision.closestWater()
-            elif player.food < player.maxFood * 0.7 and hasattr(vision, "closestFood"):
+            elif player.food < player.maxFood * 0.7:
                 path = vision.closestFood()
-            elif hasattr(vision, "closestGold"):
-                path = vision.closestGold()
-            elif hasattr(vision, "closestTrader"):
-                path = vision.closestTrader()
-            elif hasattr(vision, "easiestPath"):
-                path = vision.easiestPath()
+            else:
+                path = ( vision.closestGold()
+                or vision.closestTrader()
+                or vision.easiestPath())
 
             if path:
-                moves = getattr(path, "moves", path)
-                if len(moves) > 0:
-                    return moves[0]
+                return path[0]
         return Direction.E
