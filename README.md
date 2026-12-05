@@ -6,17 +6,35 @@ WSS uses a Python `src` layout:
 
 ```text
 WSS/
-├── src/
-│   └── wss/
-│       ├── __init__.py
-│       ├── brain.py
-│       ├── cell.py
-│       ├── game.py
-│       └── ...
-├── tests/
-│   └── test_cell.py
-├── pyproject.toml
-└── README.md
+│   demo.py
+│   LICENSE
+│   pyproject.toml
+│   README.md
+│
+├───src
+│   └───wss
+│       │   brain.py
+│       │   cell.py
+│       │   game.py
+│       │   map.py
+│       │   player.py
+│       │   resources.py
+│       │   terrain.py
+│       │   trader.py
+│       │   vision.py
+│       │   __init__.py
+│
+└───tests
+        demo_trader copy.py
+        demo_trader.py
+        test_brain_player.py
+        test_cell.py
+        test_difficulty.py
+        test_game.py
+        test_map.py
+        test_vision.py
+        __init__.py
+
 ```
 
 Because the Python package is located under `src/`, the project should be installed in editable mode rather than running test files directly from the `tests` directory.
