@@ -1,0 +1,4644 @@
+commit 1ad473624e64cf9bf73deddf7fe97a0273ffb1c4
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Thu Dec 10 20:48:34 2026 +0000
+
+    Added docstrings
+
+diff --git a/src/wss/game.py b/src/wss/game.py
+index bef97dc..dde500c 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -49,11 +49,14 @@ class Game:
+         )
+ 
+     def move_player(self, direction):
++        """Move the player if the destination is valid and affordable."""
+         current_x, current_y = self.player.position()
+ 
++        # Calculate the destination coordinates.
+         new_x = current_x + direction.dx
+         new_y = current_y + direction.dy
+ 
++        # Check map boundaries and terrain cost.
+         if not self.game_map.in_bounds(new_x, new_y):
+             return "You cannot leave the map."
+ 
+@@ -62,12 +65,11 @@ class Game:
+         if not self.player.can_enter(destination.terrain):
+             return "The player cannot afford this terrain."
+ 
++        # Apply terrain costs, update position, and collect items.
+         self.player.enter_terrain(destination.terrain)
+         self.player.set_position(new_x, new_y)
+ 
+-        messages = self.player.collect_items(destination.items)
+-
+-        return messages
++        return self.player.collect_items(destination.items)
+ 
+     def player_is_on_trader_cell(self) -> bool:
+         x, y = self.player.position()
+@@ -121,6 +123,8 @@ class Game:
+ 
+     
+     def run_trade(self) -> None:
++        """Run a negotiation between the player and the current trader."""
++
+         trader = self.current_trader()
+ 
+         if trader is None:
+@@ -131,9 +135,10 @@ class Game:
+             print("This trader will not negotiate any further.")
+             return
+ 
+-        # Start a new negotiation.
++        # Reset the negotiation for this encounter.
+         trader.round = 0
+         print(f"You are trading with a trader [{trader.__class__.__name__}]")
++
+         while not trader.blocked:
+             offered = self.ask_resource_bundle("What will you offer?")
+             requested = self.ask_resource_bundle("What do you want in return?")
+@@ -160,6 +165,7 @@ class Game:
+                     print("The trader rejected the trade.")
+                     return
+ 
++                # Let the player decide whether to accept the counter-offer.
+                 counter = trader.create_counter_offer(offer)
+ 
+                 print("The trader made a counter-offer:")
+@@ -191,4 +197,4 @@ class Game:
+                 print("\nThe trader is willing to hear another offer!")
+                 break
+ 
+-        print("The trader will not negotiate any further.")
++        print("The trader will not negotiate any further.")
+\ No newline at end of file
+
+commit 556a7afe5159385e6dfa9687755a84cddab6b106
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Fri Dec 4 21:42:00 2026 -0800
+
+    Uplaoded Diagrams
+
+diff --git a/diagrams/Brain Make move Diagram.png b/diagrams/Brain Make move Diagram.png
+new file mode 100644
+index 0000000..ed8acfd
+Binary files /dev/null and b/diagrams/Brain Make move Diagram.png differ
+diff --git a/diagrams/Class Diagram.png b/diagrams/Class Diagram.png
+new file mode 100644
+index 0000000..c4134cc
+Binary files /dev/null and b/diagrams/Class Diagram.png differ
+diff --git a/diagrams/Startup Sequence Diagram.png b/diagrams/Startup Sequence Diagram.png
+new file mode 100644
+index 0000000..c094a8d
+Binary files /dev/null and b/diagrams/Startup Sequence Diagram.png differ
+diff --git a/diagrams/Trade Negotiation Diagram.png b/diagrams/Trade Negotiation Diagram.png
+new file mode 100644
+index 0000000..fc7b98d
+Binary files /dev/null and b/diagrams/Trade Negotiation Diagram.png differ
+diff --git a/diagrams/Use Case Diagram.png b/diagrams/Use Case Diagram.png
+new file mode 100644
+index 0000000..5895140
+Binary files /dev/null and b/diagrams/Use Case Diagram.png differ
+
+commit 3f3965e749b4b17d8c15121ad0abd10f8810aa22
+Author: smashhub-dev <44762704+smashhub-dev@users.noreply.github.com>
+Date:   Fri Dec 4 18:01:27 2026 -0800
+
+    Revise project structure and add new files
+    
+    Updated directory structure and added new files in the README.
+
+diff --git a/README.md b/README.md
+index 9d40667..2f23b7e 100644
+--- a/README.md
++++ b/README.md
+@@ -6,17 +6,35 @@ WSS uses a Python `src` layout:
+ 
+ ```text
+ WSS/
+-├── src/
+-│   └── wss/
+-│       ├── __init__.py
+-│       ├── brain.py
+-│       ├── cell.py
+-│       ├── game.py
+-│       └── ...
+-├── tests/
+-│   └── test_cell.py
+-├── pyproject.toml
+-└── README.md
++│   demo.py
++│   LICENSE
++│   pyproject.toml
++│   README.md
++│
++├───src
++│   └───wss
++│       │   brain.py
++│       │   cell.py
++│       │   game.py
++│       │   map.py
++│       │   player.py
++│       │   resources.py
++│       │   terrain.py
++│       │   trader.py
++│       │   vision.py
++│       │   __init__.py
++│
++└───tests
++        demo_trader copy.py
++        demo_trader.py
++        test_brain_player.py
++        test_cell.py
++        test_difficulty.py
++        test_game.py
++        test_map.py
++        test_vision.py
++        __init__.py
++
+ ```
+ 
+ Because the Python package is located under `src/`, the project should be installed in editable mode rather than running test files directly from the `tests` directory.
+@@ -113,4 +131,4 @@ source .venv/bin/activate
+ Then development can be performed normally:
+ ```bash
+ python tests/test_cell.py
+-```
+\ No newline at end of file
++```
+
+commit e3757d5b0122c3bf92eeceef82dbec4f92fa9cfa
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Fri Dec 4 08:37:52 2026 -0800
+
+    cleaned up brian.py
+
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+index 7cdb3d0..c7dd4b6 100644
+--- a/src/wss/brain.py
++++ b/src/wss/brain.py
+@@ -13,42 +13,19 @@ class Brain:
+         chosen_dir = Direction.E
+         if vision is not None:
+             path = None
+-            if player.water <= player.maxWater * 0.4 and hasattr(vision, "closestWater"):
++            if player.water <= player.maxWater * 0.4:
+                 path = vision.closestWater()
+-            elif player.food <= player.maxFood * 0.4 and hasattr(vision, "closestFood"):
++            elif player.food <= player.maxFood * 0.4:
+                 path = vision.closestFood()
+-            elif hasattr(vision, "easiestPath"):
++            else:
+                 path = vision.easiestPath()
+             if path:
+-                moves = getattr(path, "moves", path)
+-                if len(moves) > 0:
+-                    chosen_dir = moves[0]
+-        return chosen_dir
++                return path[0]
++        return Direction.E
+ 
+     def makeMove(self, player: Player, vision=None, game_map=None):
+         vision = vision or player.vision
+-
+-        def get_cell(x, y):
+-            if game_map is None:
+-                return None
+-            if hasattr(game_map, "cellAt"):
+-                return game_map.cellAt(x, y)
+-            if hasattr(game_map, "get_cell"):
+-                return game_map.get_cell(x, y)
+-            return game_map[y][x]
+-
+-        def in_bounds(x, y):
+-            if game_map is None:
+-                return True
+-            if hasattr(game_map, "in_bounds"):
+-                return game_map.in_bounds(x, y)
+-            if hasattr(game_map, "size_x") and hasattr(game_map, "size_y"):
+-                return 0 <= x < game_map.size_x and 0 <= y < game_map.size_y
+-            if hasattr(game_map, "width") and hasattr(game_map, "height"):
+-                return 0 <= x < game_map.width and 0 <= y < game_map.height
+-            return 0 <= y < len(game_map) and 0 <= x < len(game_map[0])
+-        
+-        current_cell = get_cell(player.x, player.y)
++        current_cell = game_map.get_cell(player.x, player.y) if game_map else None
+         current_terrain = current_cell.terrain if current_cell else Terrain.PLAINS
+ 
+         # check player stats and rest if need to
+@@ -61,11 +38,11 @@ class Brain:
+         target_y = player.y + chosen_dir.dy
+ 
+         #check map bounds
+-        if not in_bounds(target_x, target_y):
++        if game_map is not None and not game_map.in_bounds(target_x, target_y):
+             player.rest(current_terrain)
+             return "REST"
+ 
+-        target_cell = get_cell(target_x, target_y)
++        target_cell = game_map.get_cell(target_x, target_y) if game_map else None
+         target_terrain = target_cell.terrain if target_cell else Terrain.PLAINS
+ 
+         #check if target terrain is passable
+@@ -75,7 +52,7 @@ class Brain:
+ 
+         player.move(game_map, chosen_dir)
+ 
+-            #if trader present then trade 
++        #if trader present then trade 
+         if target_cell is not None:
+             if not target_cell.get_bonus().is_empty():
+                 player.collect(target_cell)
+@@ -100,21 +77,19 @@ class CautiousBrain(Brain):
+     def chooseDirection(self, player: Player, vision=None) -> Direction:
+         if vision is not None:
+             path = None
+-            if player.water <= player.maxWater * 0.6 and hasattr(vision, "closestWater"):
++            if player.water <= player.maxWater * 0.6:
+                 path = vision.closestWater()
+-            elif player.food <= player.maxFood * 0.6 and hasattr(vision, "closestFood"):
++            elif player.food <= player.maxFood * 0.6:
+                 path = vision.closestFood()
+-            elif hasattr(vision, "easiestPath"):
++            else:
+                 path = vision.easiestPath()
+ 
+             if path:
+-                moves = getattr(path, "moves", path)
+-                if len(moves) > 0:
+-                    return moves[0]
++                return path[0]
+         return Direction.E
+ 
+ class AggressiveBrain(Brain):
+-    'aggressive move east strategy(move east relentlessly until vitals are near 0)'
++    'aggressive move east strategy'
+     def shouldRest(self, player: Player) -> bool:
+         return player.strength <= 1 or player.water <= 1 or player.food <= 1
+ 
+@@ -126,19 +101,15 @@ class ResourceSeekingBrain(Brain):
+     def chooseDirection(self, player: Player, vision=None) -> Direction:
+         if vision is not None:
+             path = None
+-            if player.water < player.maxWater * 0.7 and hasattr(vision, "closestWater"):
++            if player.water < player.maxWater * 0.7:
+                 path = vision.closestWater()
+-            elif player.food < player.maxFood * 0.7 and hasattr(vision, "closestFood"):
++            elif player.food < player.maxFood * 0.7:
+                 path = vision.closestFood()
+-            elif hasattr(vision, "closestGold"):
+-                path = vision.closestGold()
+-            elif hasattr(vision, "closestTrader"):
+-                path = vision.closestTrader()
+-            elif hasattr(vision, "easiestPath"):
+-                path = vision.easiestPath()
++            else:
++                path = ( vision.closestGold()
++                or vision.closestTrader()
++                or vision.easiestPath())
+ 
+             if path:
+-                moves = getattr(path, "moves", path)
+-                if len(moves) > 0:
+-                    return moves[0]
++                return path[0]
+         return Direction.E
+\ No newline at end of file
+
+commit 5efc62777192308b726f90579c5864be85ef3db7
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Tue Dec 1 10:52:21 2026 -0800
+
+    fix player.move list and updated test_map
+
+diff --git a/src/wss/player.py b/src/wss/player.py
+index f411d29..b3bd0b9 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -62,11 +62,18 @@ class Player:
+         target_x = self.x + direction.dx
+         target_y = self.y + direction.dy
+ 
+-        if not map.in_bounds(target_x, target_y):
+-            return False
+-
+-        current_cell = map.get_cell(self.x, self.y)
+-        target_cell = map.get_cell(target_x, target_y)
++        if hasattr(map, "in_bounds"):
++            if not map.in_bounds(target_x, target_y):
++                return False
++        else:
++            if not(0 <= target_y < len(map) and 0 <= target_x < len(map[0])):
++                return False
++        if hasattr(map, "get_cell"):
++            current_cell = map.get_cell(self.x, self.y)
++            target_cell = map.get_cell(target_x, target_y)
++        else:
++            current_cell = map[self.y][self.x]
++            target_cell = map[target_y][target_x]
+         terrain = target_cell.terrain
+ 
+         if not self.canEnter(terrain):
+diff --git a/tests/test_map.py b/tests/test_map.py
+index 565f23b..23e9724 100644
+--- a/tests/test_map.py
++++ b/tests/test_map.py
+@@ -1,6 +1,6 @@
+ from wss import *
+ 
+-gameMap = Map(Difficulty.EASY, 10)
++gameMap = Map(Difficulty.EASY, 10, 10)
+ 
+ gameMap.print_map()
+ 
+
+commit 58b97a048b4e73ce883509bc10eef314d33ed542
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Tue Dec 1 07:59:44 2026 +0000
+
+    Fixed print_player_data() spacing issues
+
+diff --git a/src/wss/game.py b/src/wss/game.py
+index d3ab260..bef97dc 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -80,6 +80,7 @@ class Game:
+     def print_legend(self):
+         self.game_map.print_legend()
+         
++
+     def print_player_data(self):
+         x, y = self.player.position()
+         current_cell = self.game_map.get_cell(x, y)
+@@ -89,13 +90,13 @@ class Game:
+         print(Fore.CYAN + Style.BRIGHT + "PLAYER STATUS" + Style.RESET_ALL)
+         print("+-----------------------------+")
+         print(f"| Biome:    {biome:<17} |")
+-        print(f"| Position: ({x}, {y}){' ':<12}|")
+-        print(f"| Food:     {self.player.food}/{self.player.maxFood:<14} |")
+-        print(f"| Water:    {self.player.water}/{self.player.maxWater:<14} |")
+-        print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
++        print(f"| Position: {f'({x}, {y})':<17} |")
++        print(f"| Food:     {f'{self.player.food}/{self.player.maxFood}':<17} |")
++        print(f"| Water:    {f'{self.player.water}/{self.player.maxWater}':<17} |")
++        print(f"| Strength: {f'{self.player.strength}/{self.player.maxStrength}':<17} |")
+         print(f"| Gold:     {self.player.gold:<17} |")
+         print("+-----------------------------+")
+-    
++
+     def current_trader(self):
+         """Return the trader at the player's current cell, if one exists."""
+         x, y = self.player.position()
+
+commit df753c9bb9bdd14743c32fd348126bdb777e5d5b
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Tue Dec 1 07:56:28 2026 +0000
+
+    Added Demo
+
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index 4552f1f..0d92c61 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -37,6 +37,11 @@ class Cell:
+         bonus_water = 0
+         bonus_gold = 0
+ 
++        # Trader spawning
++        if random.random() < difficulty.trader_chance:
++            if not self.player_on_cell:
++                self.trader = self.spawn_trader(difficulty)
++
+         # Food bonus
+         if random.random() < difficulty.resource_spawn_chance:
+             bonus_food = int(max_food * difficulty.bundle_ratio)
+@@ -47,12 +52,7 @@ class Cell:
+ 
+         # Gold bonus
+         if random.random() < difficulty.resource_spawn_chance:
+-            bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
+-
+-        # Trader spawning
+-        if random.random() < difficulty.trader_chance:
+-            if not self.player_on_cell:
+-                self.trader = self.spawn_trader(difficulty)
++            bonus_gold = max(1, int(3 * difficulty.bundle_ratio))
+ 
+         self.bonuses = ResourceBundle(
+             food=bonus_food,
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 3ddfd5d..d3ab260 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -7,10 +7,11 @@ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+ 
+     # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio, Terrain Weight Modifier
+-    # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
+-    EASY =      ("EASY", 0.20, 0.05, 0.60, -1.5)
+-    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40, -0.75)
+-    HARD =      ("HARD", 0.07, 0.02, 0.25, -0.1)
++    # Bundle ratio is used to calculate how much items are in a given bundle based on max
++    #  stats (food,water)
++    EASY =      ("EASY",    0.20, 0.05, 0.60, -1.50)
++    MEDIUM =    ("MEDIUM",  0.12, 0.03, 0.40, -0.75)
++    HARD =      ("HARD",    0.07, 0.02, 0.25, -0.10)
+ 
+     def __init__(
+         self,
+diff --git a/tests/demo_trader.py b/tests/demo_trader.py
+index 0bf7c69..a11013a 100644
+--- a/tests/demo_trader.py
++++ b/tests/demo_trader.py
+@@ -1,36 +1,107 @@
++
+ from wss.resources import ResourceBundle
+-from wss.trader import Trader, TradeOffer, TradeResponse
++from wss.trader import (
++    Trader,
++    HelpfulTrader,
++    ImpatientTrader,
++    TradeOffer,
++    TradeResponse
++)
+ 
+ 
+-# Create player and trader resources
+-player_items = ResourceBundle(
+-    food=1,
+-    water=1,
+-    gold=0
+-)
+-print(f'Creating player items {player_items}')
+-trader_items = ResourceBundle(
+-    food=1,
+-    water=3,
+-    gold=0
+-)
+-print(f'Creating trader items {trader_items}')
++def print_bundle(label, bundle):
++    print(
++        f"{label}: "
++        f"Food={bundle.food}, "
++        f"Water={bundle.water}, "
++        f"Gold={bundle.gold}"
++    )
+ 
+-# Create a trade offer
+-trade = TradeOffer(
+-    offered=player_items,
+-    requested=trader_items
+-)
+-print(f'Offer Value: {trade.offered.total_value()}\nRequested Value: {trade.requested.total_value()}')
+-# Create a trader
+-trader = Trader()
+ 
+-# Test the trade
+-print("Trade offer:")
+-print(trade)
++def run_trade_demo(trader, player_items, trader_items):
++    """Demonstrate a negotiation with a specific trader."""
++
++    print("\n" + "=" * 50)
++    print(f"TRADER TYPE: {trader.__class__.__name__}")
++    print(f"Fairness: {trader.fairness}")
++    print(f"Maximum Rounds: {trader.maxRounds}")
++    print("=" * 50)
++
++    trade = TradeOffer(
++        offered=player_items,
++        requested=trader_items
++    )
++
++    print("\nInitial Trade Offer:")
++    print_bundle("Player gives", trade.offered)
++    print_bundle("Player receives", trade.requested)
++
++    print(f"\nOffer Value: {trade.offered.total_value()}")
++    print(f"Requested Value: {trade.requested.total_value()}")
++
++    while True:
++        response = trader.evaluate(trade)
++
++        print(f"\nTrader Response: {response.value.upper()}")
++
++        if response == TradeResponse.ACCEPT:
++            print("\nTrade accepted!")
++            print_bundle("Player gives", trade.offered)
++            print_bundle("Player receives", trade.requested)
++            break
++
++        elif response == TradeResponse.DENY:
++            print("\nTrade rejected!")
++            break
++
++        elif response == TradeResponse.COUNTER:
++            counter = trader.create_counter_offer(trade)
++
++            print("\nTrader Counter-Offer:")
++            print_bundle("Player gives", counter.offered)
++            print_bundle("Player receives", counter.requested)
++
++            print(f"Counter Value: {counter.offered.total_value()}")
++            print(f"Requested Value: {counter.requested.total_value()}")
++
++            # Automatically submit the counter-offer.
++            print("\nSubmitting counter-offer...")
++            trade = counter
++
++
++def main():
++    # Player's initial resources
++    player_items = ResourceBundle(
++        food=1,
++        water=0,
++        gold=0
++    )
++
++    # Resources requested from the trader
++    trader_items = ResourceBundle(
++        food=0,
++        water=10,
++        gold=0
++    )
++
++    print("INITIAL RESOURCES")
++    print_bundle("Player items", player_items)
++    print_bundle("Trader items", trader_items)
++
++    # Test all trader personalities
++    traders = [
++        HelpfulTrader(),
++        Trader(),
++        ImpatientTrader()
++    ]
++
++    for trader in traders:
++        run_trade_demo(
++            trader,
++            player_items,
++            trader_items
++        )
+ 
+-print("\nTrader response:")
+-print(trader.evaluate(trade))
+ 
+-while trader.evaluate(trade) == TradeResponse.COUNTER:
+-    print(trader.create_counter_offer(trade))
+\ No newline at end of file
++if __name__ == "__main__":
++    main()
+
+commit a6ac3dde0854745b7995f3877717fd4c3f7ee528
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Tue Dec 1 07:04:22 2026 +0000
+
+    Completed Issues #14 #15 #16
+
+diff --git a/demo.py b/demo.py
+index a39d63a..c5240ba 100644
+--- a/demo.py
++++ b/demo.py
+@@ -137,7 +137,7 @@ def main():
+                 cmd = input("You have wondered upon a trader!\nWould you like to start a trade? (y/n): ").lower().strip()
+                 if cmd == "y":
+                     # Begin Trade
+-                    print("Handle Trade.")
++                    game.run_trade()
+                     break
+                 elif cmd == "n":
+                     # Continue game
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index f9a10ca..4552f1f 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -1,3 +1,4 @@
++
+ from .resources import ResourceBundle
+ from .trader import Trader, HelpfulTrader, ImpatientTrader
+ from .terrain import Terrain
+@@ -8,40 +9,34 @@ from enum import Enum
+ import random
+ import math
+ 
++
+ @dataclass
+ class Cell:
+-    """Represents one square on the game map.
++    """Represents one square on the game map."""
+ 
+-    A cell contains a terrain type and may contain resource bonuses,
+-    a trader, or the player.
+-    """
+     terrain: Terrain
+     bonuses: ResourceBundle = None
+     trader: Trader = None
+     player_on_cell: bool = False
+ 
+     def __init__(
+-        self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
+-        """Create a cell and randomly generate its contents.
+-
+-        Args:
+-            terrain: The terrain type for this cell.
+-            difficulty: Difficulty settings that control spawning.
+-            max_food: Maximum food capacity used to calculate bonuses.
+-            max_water: Maximum water capacity used to calculate bonuses.
+-        """
++        self,
++        terrain: Terrain,
++        difficulty: Difficulty,
++        max_food: int,
++        max_water: int
++    ):
++        """Generate cell contents based on terrain and difficulty."""
+ 
+         self.growthSpeed = 0
+         self.terrain = terrain
+         self.trader = None
+-        self.player_on_cell: bool = False
++        self.player_on_cell = False
+ 
+         bonus_food = 0
+         bonus_water = 0
+         bonus_gold = 0
+ 
+-
+-        # Decide bonuses
+         # Food bonus
+         if random.random() < difficulty.resource_spawn_chance:
+             bonus_food = int(max_food * difficulty.bundle_ratio)
+@@ -52,27 +47,69 @@ class Cell:
+ 
+         # Gold bonus
+         if random.random() < difficulty.resource_spawn_chance:
+-            bonus_gold = bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
++            bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
+ 
+-        # Trader Spawning
++        # Trader spawning
+         if random.random() < difficulty.trader_chance:
+-            if self.player_on_cell: return # Handle condition where trader spawns on player
+-            self.trader = Trader()
++            if not self.player_on_cell:
++                self.trader = self.spawn_trader(difficulty)
+ 
+         self.bonuses = ResourceBundle(
+             food=bonus_food,
+             water=bonus_water,
+             gold=bonus_gold
+         )
+-    
++
++    @staticmethod
++    def spawn_trader(difficulty: Difficulty) -> Trader:
++        """Spawn a trader based on the selected difficulty."""
++
++        trader_weights = {
++            Difficulty.EASY: [
++                (HelpfulTrader, 60),
++                (Trader, 35),
++                (ImpatientTrader, 5)
++            ],
++
++            Difficulty.MEDIUM: [
++                (HelpfulTrader, 30),
++                (Trader, 45),
++                (ImpatientTrader, 25)
++            ],
++
++            Difficulty.HARD: [
++                (HelpfulTrader, 10),
++                (Trader, 35),
++                (ImpatientTrader, 55)
++            ]
++        }
++
++        available_traders = trader_weights[difficulty]
++
++        trader_types = [
++            trader_type
++            for trader_type, weight in available_traders
++        ]
++
++        weights = [
++            weight
++            for trader_type, weight in available_traders
++        ]
++
++        selected_trader = random.choices(
++            trader_types,
++            weights=weights,
++            k=1
++        )[0]
++
++        return selected_trader()
++
+     def has_trader(self):
+         return self.trader is not None
+ 
+     def get_symbol(self):
+-        """Return the symbol that should be displayed for this cell.
++        """Return the symbol for this cell."""
+ 
+-        The player takes priority over traders, bonuses, and terrain.
+-        """
+         if self.player_on_cell:
+             return "@"
+ 
+@@ -95,9 +132,6 @@ class Cell:
+ 
+     def get_bonus(self):
+         return self.bonuses
+-    
++
+     def get_terrain(self):
+         return tuple(self.terrain)
+-
+-
+-
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 89269b7..3ddfd5d 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -1,5 +1,7 @@
+ from enum import Enum
+ from colorama import Fore, Style, init, Back
++from .resources import ResourceBundle
++from .trader import TradeOffer, TradeResponse
+ 
+ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+@@ -65,7 +67,7 @@ class Game:
+         messages = self.player.collect_items(destination.items)
+ 
+         return messages
+-    
++
+     def player_is_on_trader_cell(self) -> bool:
+         x, y = self.player.position()
+         current_cell = self.game_map.get_cell(x, y)
+@@ -92,4 +94,99 @@ class Game:
+         print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
+         print(f"| Gold:     {self.player.gold:<17} |")
+         print("+-----------------------------+")
+-    
+\ No newline at end of file
++    
++    def current_trader(self):
++        """Return the trader at the player's current cell, if one exists."""
++        x, y = self.player.position()
++        cell = self.game_map.get_cell(x, y)
++        return cell.trader if cell.has_trader() else None
++
++    def print_bundle(self, label, bundle) -> None:
++        print(f"{label}: food={bundle.food}, water={bundle.water}, gold={bundle.gold}")
++
++    def ask_resource_bundle(self, prompt: str):
++        print(prompt)
++        while True:
++            try:
++                food = int(input("  Food: "))
++                water = int(input("  Water: "))
++                gold = int(input("  Gold: "))
++                if min(food, water, gold) < 0:
++                    raise ValueError
++                return ResourceBundle(food=food, water=water, gold=gold)
++            except ValueError:
++                print("Enter non-negative whole numbers.")
++
++    
++    def run_trade(self) -> None:
++        trader = self.current_trader()
++
++        if trader is None:
++            print("There is no trader on this cell.")
++            return
++
++        if trader.blocked:
++            print("This trader will not negotiate any further.")
++            return
++
++        # Start a new negotiation.
++        trader.round = 0
++        print(f"You are trading with a trader [{trader.__class__.__name__}]")
++        while not trader.blocked:
++            offered = self.ask_resource_bundle("What will you offer?")
++            requested = self.ask_resource_bundle("What do you want in return?")
++
++            offer = TradeOffer(offered=offered, requested=requested)
++
++            while True:
++                self.print_bundle("Your offer", offer.offered)
++                self.print_bundle("Requested", offer.requested)
++                print()
++
++                if not offer.is_valid(self.player):
++                    print("You cannot afford that offer.")
++                    break
++
++                response = trader.evaluate(offer)
++
++                if response == TradeResponse.ACCEPT:
++                    self.player.apply_trade(offer)
++                    print("Trade completed!")
++                    return
++
++                if response == TradeResponse.DENY:
++                    print("The trader rejected the trade.")
++                    return
++
++                counter = trader.create_counter_offer(offer)
++
++                print("The trader made a counter-offer:")
++                self.print_bundle("You give", counter.offered)
++                self.print_bundle("You receive", counter.requested)
++
++                decision = input(
++                    "Accept the counter-offer? (y/n): "
++                ).strip().lower()
++
++                print()
++
++                if decision == "y":
++                    if not counter.is_valid(self.player):
++                        print("You cannot afford the counter-offer.")
++                        break
++
++                    self.player.apply_trade(counter)
++                    print("Trade completed!")
++                    return
++
++                print("Counter-offer declined.")
++
++                if trader.round >= trader.maxRounds:
++                    trader.blocked = True
++                    print("The trader is tired of negotiating.")
++                    return
++
++                print("\nThe trader is willing to hear another offer!")
++                break
++
++        print("The trader will not negotiate any further.")
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 95db1c8..f411d29 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -102,6 +102,12 @@ class Player:
+                 f"Water: +{bonuses.water}"
+                 f"Gold: +{bonuses.gold}"
+             )
++            
++    def apply_trade(self, offer: TradeOffer) -> None:
++        """Apply an accepted trade offer to the player's resources."""
++        self.food = min(self.maxFood, self.food - offer.offered.food + offer.requested.food)
++        self.water = min(self.maxWater, self.water - offer.offered.water + offer.requested.water)
++        self.gold = self.gold - offer.offered.gold + offer.requested.gold
+ 
+     def trade(self, trader: Trader) -> bool:
+         "start trade negotiate"
+diff --git a/src/wss/trader.py b/src/wss/trader.py
+index 0dae40e..3abf612 100644
+--- a/src/wss/trader.py
++++ b/src/wss/trader.py
+@@ -1,7 +1,7 @@
+ from .resources import ResourceBundle
+-# from player import Player
+ from dataclasses import dataclass
+ from enum import Enum
++import math
+ 
+ @dataclass
+ class TradeOffer:
+@@ -16,6 +16,7 @@ class TradeOffer:
+             and player.gold >= self.offered.gold
+         )
+ 
++
+ class TradeResponse(Enum):
+     ACCEPT = "accepted"
+     DENY = "denied"
+@@ -29,46 +30,71 @@ class Trader:
+     round: int = 0
+     maxRounds: int = 3
+ 
++    # < 1.0 = Generous
++    # 1.0 = Fair
++    # > 1.0 = Greedy
++    fairness: float = 0.75
+ 
+     def evaluate(self, offer: TradeOffer) -> TradeResponse:
++        """Determine whether to accept, deny, or counter an offer."""
++
+         offer_value = offer.offered.total_value()
+         request_value = offer.requested.total_value()
+-        # if the amount of rounds exceeds max rounds, deny trade (cancel trade)
++
+         if self.round >= self.maxRounds or self.blocked:
+-            print(f'ROUND: {self.round} vs maxROUNDS: {self.maxRounds}')
+             self.blocked = True
+             return TradeResponse.DENY
+ 
+-        if offer_value >= request_value:
++        # Calculate how much the trader expects to receive.
++        expected_value = request_value * self.fairness
++
++        if offer_value >= expected_value:
+             return TradeResponse.ACCEPT
+ 
+-        self.round = self.round + 1
++        self.round += 1
+         return TradeResponse.COUNTER
+ 
+     def create_counter_offer(self, offer: TradeOffer) -> TradeOffer:
+-        """Create a revised offer."""
+-        # TODO WORK ON THIS
++        """Create a counter-offer based on the trader's fairness."""
++
++        offered_value = offer.offered.total_value()
++        requested_value = offer.requested.total_value()
++
++        # Apply trader personality to the requested value.
++        target_value = math.ceil(requested_value * self.fairness)
++
++        shortfall = max(0, target_value - offered_value)
++
++        if shortfall == 0:
++            return offer
++
++        # Distribute the shortfall across resources.
++        # Gold is worth 3 points, food/water are worth 1.
++        gold_increase = shortfall // 3
++        remaining = shortfall % 3
++
++        food_increase = (remaining + 1) // 2
++        water_increase = remaining // 2
++
+         counter_resources = ResourceBundle(
+-            food=offer.offered.food + 1,
+-            water=offer.offered.water,
+-            gold=offer.offered.gold
++            food=offer.offered.food + food_increase,
++            water=offer.offered.water + water_increase,
++            gold=offer.offered.gold + gold_increase
+         )
+ 
+         return TradeOffer(
+             offered=counter_resources,
+             requested=offer.requested
+         )
+-        
+ 
+ 
+ @dataclass
+ class HelpfulTrader(Trader):
+     maxRounds: int = 4
++    fairness: float = 0.40
+ 
+ 
+ @dataclass
+ class ImpatientTrader(Trader):
+     maxRounds: int = 2
+-
+-
+-
++    fairness: float = 1.15
+
+commit 573611dd587353a63427ed22e4094ec210566611
+Author: jackpeng141 <jackpeng@cpp.edu>
+Date:   Mon Nov 30 21:42:43 2026 -0800
+
+    added functionality to easiestPath
+
+diff --git a/src/wss/vision.py b/src/wss/vision.py
+index 27ec6ea..7b3afbb 100644
+--- a/src/wss/vision.py
++++ b/src/wss/vision.py
+@@ -114,7 +114,35 @@ class Vision:
+         return self.findPath(targetX, targetY)
+ 
+     def easiestPath(self):
+-        return None
++        currentX, currentY = self.player.position()
++        cheapestCell = None
++        lowestCost = None
++
++        for dx, dy in self.tilesInRange():
++            x = currentX + dx
++            y = currentY + dy
++
++            if self.map.in_bounds(x, y):
++                cost = 0
++                moveX = currentX
++                moveY = currentY
++
++                for move in self.findPath(x, y):
++                    moveX = moveX + move.dx
++                    moveY = moveY + move.dy
++                    cost = cost + self.map.get_cell(moveX, moveY).terrain.movement
++
++                if cheapestCell is None or cost < lowestCost:
++                    cheapestCell = x, y
++                    lowestCost = cost
++                elif cost == lowestCost and x > cheapestCell[0]:
++                    cheapestCell = x, y
++
++        if cheapestCell is None:
++            return None
++
++        targetX, targetY = cheapestCell
++        return self.findPath(targetX, targetY)
+ 
+     def findPath(self, targetX, targetY):
+         """
+
+commit a146f42180e742aae2f1236ff31d93c8b5a93af7
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Tue Dec 1 04:44:57 2026 +0000
+
+    Gold FIx
+
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index 0a4490e..f9a10ca 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -52,7 +52,7 @@ class Cell:
+ 
+         # Gold bonus
+         if random.random() < difficulty.resource_spawn_chance:
+-            bonus_gold = int(1 * difficulty.bundle_ratio)
++            bonus_gold = bonus_gold = max(1, int(2 * difficulty.bundle_ratio))
+ 
+         # Trader Spawning
+         if random.random() < difficulty.trader_chance:
+
+commit ab32e842997b1abe293d04aa2c211eea37faff18
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Tue Dec 1 04:22:26 2026 +0000
+
+    Added more player stats & trade encounters
+
+diff --git a/demo.py b/demo.py
+index 0b53360..a39d63a 100644
+--- a/demo.py
++++ b/demo.py
+@@ -60,9 +60,9 @@ def main():
+     while True:
+         user_input_player = input(
+             "Select a player:\n"
+-            "1. Balanced Player\n"
+-            "2. Scout Player\n"
+-            "3. Tough Player\n"
++            "1. Balanced Player (food=12, water=12, strength=12)\n"
++            "2. Scout Player (food=9, water=9, strength=16)\n"
++            "3. Tough Player (food=16, water=16, strength=8)\n"
+             "Selection: "
+         ).strip()
+ 
+@@ -132,6 +132,20 @@ def main():
+         game.print_legend()
+         game.print_player_data()
+ 
++        if game.player_is_on_trader_cell():
++            while True:
++                cmd = input("You have wondered upon a trader!\nWould you like to start a trade? (y/n): ").lower().strip()
++                if cmd == "y":
++                    # Begin Trade
++                    print("Handle Trade.")
++                    break
++                elif cmd == "n":
++                    # Continue game
++                    break
++                else:
++                    input("Invalid input, press enter to continue...")
++            
++
+         cmd = input("\nPress Enter for next turn (or 'q' to quit): ").strip().lower()
+         if cmd == "q":
+             break
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index a3218ec..0a4490e 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -65,6 +65,9 @@ class Cell:
+             gold=bonus_gold
+         )
+     
++    def has_trader(self):
++        return self.trader is not None
++
+     def get_symbol(self):
+         """Return the symbol that should be displayed for this cell.
+ 
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 9a8f5dc..89269b7 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -66,6 +66,12 @@ class Game:
+ 
+         return messages
+     
++    def player_is_on_trader_cell(self) -> bool:
++        x, y = self.player.position()
++        current_cell = self.game_map.get_cell(x, y)
++
++        return current_cell.has_trader()
++
+     def print_map(self):
+         self.game_map.print_map()
+     def print_legend(self):
+@@ -84,5 +90,6 @@ class Game:
+         print(f"| Food:     {self.player.food}/{self.player.maxFood:<14} |")
+         print(f"| Water:    {self.player.water}/{self.player.maxWater:<14} |")
+         print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
++        print(f"| Gold:     {self.player.gold:<17} |")
+         print("+-----------------------------+")
+     
+\ No newline at end of file
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 1c63da1..95db1c8 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -96,6 +96,12 @@ class Player:
+             self.water = min(self.maxWater, self.water + bonuses.water)
+             self.gold += bonuses.gold
+             cell.bonuses = ResourceBundle(0,0,0)
++            print(
++                f"You have collected:"
++                f"Food: +{bonuses.food}"
++                f"Water: +{bonuses.water}"
++                f"Gold: +{bonuses.gold}"
++            )
+ 
+     def trade(self, trader: Trader) -> bool:
+         "start trade negotiate"
+
+commit 7ed952bd2c55e76cdbdb0cda2ec80306efe5b9b2
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Tue Dec 1 02:29:23 2026 +0000
+
+    Fixed movement bug
+
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 86d47f4..1c63da1 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -58,21 +58,17 @@ class Player:
+         )
+     
+     def move(self, map, direction: Direction) -> bool:
+-        "Deduct movement, water, & food costs and update player (x, y) coords"
++        "Deduct movement, water, and food costs, then move to the target cell."
+         target_x = self.x + direction.dx
+         target_y = self.y + direction.dy
+ 
+-        if hasattr(map, "get_cell"):
+-            target_cell = map.get_cell(target_x, target_y)
+-            current_cell = map.get_cell(self.x, self.y)
+-        elif hasattr(map, "cellAt"):
+-            target_cell = map.cellAt(target_x, target_y)
+-            current_cell = map.cellAt(self.x, self.y)
+-        else:
+-            target_cell = map[target_y][target_x]
+-            current_cell = map[self.y][self.x]
++        if not map.in_bounds(target_x, target_y):
++            return False
+ 
++        current_cell = map.get_cell(self.x, self.y)
++        target_cell = map.get_cell(target_x, target_y)
+         terrain = target_cell.terrain
++
+         if not self.canEnter(terrain):
+             return False
+ 
+@@ -80,14 +76,8 @@ class Player:
+         self.water -= terrain.water
+         self.food -= terrain.food
+ 
+-        if hasattr(current_cell, "playerOnCell"):
+-            current_cell.playerOnCell = False
+-            target_cell.playerOnCell = True
+-        if hasattr(current_cell, "player"):
+-            current_cell.player = None
+-            target_cell.player = self
+-
+-
++        current_cell.player_on_cell = False
++        target_cell.player_on_cell = True
+         self.x = target_x
+         self.y = target_y
+         return True
+
+commit 1e7c63b6fa9bdd42ba1cc7967fdee9a7c022171f
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Mon Nov 30 13:51:40 2026 -0800
+
+    connected brain,vision, and player in demo.py
+
+diff --git a/demo.py b/demo.py
+index 1d1f436..0b53360 100644
+--- a/demo.py
++++ b/demo.py
+@@ -1,4 +1,6 @@
+ from wss import *
++from wss.brain import Brain, CautiousBrain, AggressiveBrain, ResourceSeekingBrain
++from wss.vision import Vision, FocusedVision, CautiousVision, KeenEyedVision, FarSightVision
+ import os
+ 
+ def banner() -> None:
+@@ -73,6 +75,29 @@ def main():
+ 
+     print(f"Selected player: {player.__class__.__name__}\n")
+ 
++    # brain selection
++    brain_selection = {
++        "1": Brain,
++        "2": CautiousBrain,
++        "3": AggressiveBrain,
++        "4": ResourceSeekingBrain,
++    }
++    while True:
++        user_input_brain = input(
++            "Select a brain strategy:\n"
++            "1. Base Brain\n"
++            "2. Cautious Brain\n"
++            "3. Aggressive Brain\n"
++            "4. Resource-Seeking Brain\n"
++            "Selection: "
++        ).strip()
++
++        if user_input_brain in brain_selection:
++            player.brain = brain_selection[user_input_brain]()
++            break
++
++        input("Invalid selection, try again.\nPress Enter to continue...")
++
+     # Map Size
+     while True:
+         try:
+@@ -95,11 +120,34 @@ def main():
+ 
+     # GAME START
+     game_map = Map(difficulty, map_width, map_height)
++    player.vision = KeenEyedVision(player, game_map)
+     game = Game(player, game_map)
++
++    turn = 0
++    while player.x < map_width - 1 and player.water > 0 and player.food > 0:
++        clear_screen()
++        banner()
++        print(f"Turn {turn} | {player.__class__.__name__} | {player.brain.__class__.__name__} | {player.vision.__class__.__name__}")
++        game.print_map()
++        game.print_legend()
++        game.print_player_data()
++
++        cmd = input("\nPress Enter for next turn (or 'q' to quit): ").strip().lower()
++        if cmd == "q":
++            break
++
++        action = player.brain.makeMove(player, game_map=game_map)
++        print(f"Last action: {action}")
++        turn += 1
++
++    clear_screen()
++    banner()
+     game.print_map()
+-    game.print_legend()
+     game.print_player_data()
+-
++    if player.x >= map_width - 1:
++        print(f"\nVictory! Reached the East edge in {turn} turns!")
++    elif player.water <= 0 or player.food <= 0:
++        print(f"\nGame Over on turn {turn}: Player ran out of food or water.")
+ 
+ main()
+ 
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+index 07e0503..7cdb3d0 100644
+--- a/src/wss/brain.py
++++ b/src/wss/brain.py
+@@ -40,6 +40,10 @@ class Brain:
+         def in_bounds(x, y):
+             if game_map is None:
+                 return True
++            if hasattr(game_map, "in_bounds"):
++                return game_map.in_bounds(x, y)
++            if hasattr(game_map, "size_x") and hasattr(game_map, "size_y"):
++                return 0 <= x < game_map.size_x and 0 <= y < game_map.size_y
+             if hasattr(game_map, "width") and hasattr(game_map, "height"):
+                 return 0 <= x < game_map.width and 0 <= y < game_map.height
+             return 0 <= y < len(game_map) and 0 <= x < len(game_map[0])
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 8736909..86d47f4 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -62,7 +62,10 @@ class Player:
+         target_x = self.x + direction.dx
+         target_y = self.y + direction.dy
+ 
+-        if hasattr(map, "cellAt"):
++        if hasattr(map, "get_cell"):
++            target_cell = map.get_cell(target_x, target_y)
++            current_cell = map.get_cell(self.x, self.y)
++        elif hasattr(map, "cellAt"):
+             target_cell = map.cellAt(target_x, target_y)
+             current_cell = map.cellAt(self.x, self.y)
+         else:
+@@ -77,10 +80,16 @@ class Player:
+         self.water -= terrain.water
+         self.food -= terrain.food
+ 
+-        current_cell.playerOnCell = False
++        if hasattr(current_cell, "playerOnCell"):
++            current_cell.playerOnCell = False
++            target_cell.playerOnCell = True
++        if hasattr(current_cell, "player"):
++            current_cell.player = None
++            target_cell.player = self
++
++
+         self.x = target_x
+         self.y = target_y
+-        target_cell.playerOnCell = True
+         return True
+ 
+     def rest(self, current_terrain: Terrain = Terrain.PLAINS):
+@@ -121,7 +130,7 @@ class Player:
+             else:
+                 break
+         return False
+-      
++    
+     def get_symbol(self):
+         return self.symbol
+ 
+
+commit 293b3871676e46fb544f5238a57583a1c7f01139
+Author: jackpeng141 <jackpeng@cpp.edu>
+Date:   Mon Nov 30 01:48:42 2026 -0800
+
+    Added functionality to vision and added a test for vision
+
+diff --git a/src/wss/vision.py b/src/wss/vision.py
+index e69de29..27ec6ea 100644
+--- a/src/wss/vision.py
++++ b/src/wss/vision.py
+@@ -0,0 +1,169 @@
++from .player import Direction
++
++class Vision:
++    """
++    Looks at any tiles within range to determine the closest path to either food, water, gold, traders, etc.
++    Different subclasses of Vision have different ranges
++    """
++    def __init__(self, player, map):
++        self.player = player
++        self.map = map
++
++    def tilesInRange(self):
++        return []
++
++    def closestFood(self):
++        currentX, currentY = self.player.position()
++        closestCell = None
++        closestDistance = None
++        
++        for dx, dy in self.tilesInRange():
++            x = currentX + dx
++            y = currentY + dy
++        
++            if self.map.in_bounds(x, y):
++                cell = self.map.get_cell(x, y)
++        
++                if cell.bonuses.food > 0:
++                    distance = max(abs(dx), abs(dy))
++        
++                    if closestCell is None or distance < closestDistance:
++                        closestCell = x, y
++                        closestDistance = distance
++
++        if closestCell is None:
++            return None
++        
++        targetX, targetY = closestCell
++        return self.findPath(targetX, targetY)
++                    
++
++    def closestWater(self):
++        currentX, currentY = self.player.position()
++        closestCell = None
++        closestDistance = None
++        
++        for dx, dy in self.tilesInRange():
++            x = currentX + dx
++            y = currentY + dy
++        
++            if self.map.in_bounds(x, y):
++                cell = self.map.get_cell(x, y)
++        
++                if cell.bonuses.water > 0:
++                    distance = max(abs(dx), abs(dy))
++        
++                    if closestCell is None or distance < closestDistance:
++                        closestCell = x, y
++                        closestDistance = distance
++
++        if closestCell is None:
++            return None
++        
++        targetX, targetY = closestCell
++        return self.findPath(targetX, targetY)
++
++    def closestGold(self):
++        currentX, currentY = self.player.position()
++        closestCell = None
++        closestDistance = None
++        
++        for dx, dy in self.tilesInRange():
++            x = currentX + dx
++            y = currentY + dy
++        
++            if self.map.in_bounds(x, y):
++                cell = self.map.get_cell(x, y)
++        
++                if cell.bonuses.gold > 0:
++                    distance = max(abs(dx), abs(dy))
++        
++                    if closestCell is None or distance < closestDistance:
++                        closestCell = x, y
++                        closestDistance = distance
++
++        if closestCell is None:
++            return None
++        
++        targetX, targetY = closestCell
++        return self.findPath(targetX, targetY)
++
++    def closestTrader(self):
++        currentX, currentY = self.player.position()
++        closestCell = None
++        closestDistance = None
++        
++        for dx, dy in self.tilesInRange():
++            x = currentX + dx
++            y = currentY + dy
++        
++            if self.map.in_bounds(x, y):
++                cell = self.map.get_cell(x, y)
++        
++                if cell.trader is not None:
++                    distance = max(abs(dx), abs(dy))
++        
++                    if closestCell is None or distance < closestDistance:
++                        closestCell = x, y
++                        closestDistance = distance
++
++        if closestCell is None:
++            return None
++        
++        targetX, targetY = closestCell
++        return self.findPath(targetX, targetY)
++
++    def easiestPath(self):
++        return None
++
++    def findPath(self, targetX, targetY):
++        """
++        Helper function used to convert a given coordinate into directions and instructions.
++        Returns an list that contains a sequence of instructions that can be used to reach said coordinate/tile
++        """
++        currentX, currentY = self.player.position()
++        instructions = []
++
++        while currentX != targetX or currentY != targetY:
++
++            if targetX > currentX and targetY < currentY:
++                move = Direction.NE
++            elif targetX > currentX and targetY == currentY:
++                move = Direction.E
++            elif targetX > currentX and targetY > currentY:
++                move = Direction.SE
++            elif targetX == currentX and targetY < currentY:
++                move = Direction.N
++            elif targetX == currentX and targetY > currentY:
++                move = Direction.S
++            elif targetX < currentX and targetY < currentY:
++                move = Direction.NW
++            elif targetX < currentX and targetY == currentY:
++                move = Direction.W
++            else:
++                move = Direction.SW
++
++            instructions.append(move)
++            currentX = currentX + move.dx
++            currentY = currentY + move.dy
++
++            #TODO: Additionally calculate costs to move
++
++        return instructions
++
++
++class FocusedVision(Vision):
++    def tilesInRange(self):
++        return [(1, 1), (1, 0), (1, -1)]
++
++class CautiousVision(Vision):
++    def tilesInRange(self):
++        return [(0, 1), (1, 0), (0, -1)]
++
++class KeenEyedVision(Vision):
++    def tilesInRange(self):
++        return [(0, 1), (0, -1), (1, 1), (1, 0), (1, -1), (2, 0)]
++
++class FarSightVision(Vision):
++    def tilesInRange(self):
++        return [(0, 2), (0, 1), (0, -1), (0, -2), (1, -2), (1, 1), (1, 2), (1, 0), (1, -1), (2, 1), (2, 0), (2, -1)]
+\ No newline at end of file
+diff --git a/tests/test_vision.py b/tests/test_vision.py
+new file mode 100644
+index 0000000..ffbf47e
+--- /dev/null
++++ b/tests/test_vision.py
+@@ -0,0 +1,16 @@
++from wss.map import Map
++from wss.game import Difficulty
++from wss.player import Player
++from wss.vision import *
++
++game_map = Map(Difficulty.EASY, 10, 10)
++player = Player(10, 10, 10)
++game_map.place_player(player, 0, 5)
++
++vision = FarSightVision(player, game_map)
++
++
++game_map.print_map()
++print("Food: ", vision.closestFood())
++print("Trader: ", vision.closestTrader())
++print("Water: ", vision.closestWater())
+\ No newline at end of file
+
+commit 57feedd0500cce65a7c610595951f783d9397d5e
+Author: jackpeng141 <jackpeng@cpp.edu>
+Date:   Sun Nov 29 21:56:40 2026 -0800
+
+    added biome/terrain generation and difficulty weights
+
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index 149810b..a3218ec 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -31,6 +31,7 @@ class Cell:
+             max_water: Maximum water capacity used to calculate bonuses.
+         """
+ 
++        self.growthSpeed = 0
+         self.terrain = terrain
+         self.trader = None
+         self.player_on_cell: bool = False
+diff --git a/src/wss/game.py b/src/wss/game.py
+index b7d3d4c..9a8f5dc 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -4,24 +4,26 @@ from colorama import Fore, Style, init, Back
+ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+ 
+-    # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
++    # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio, Terrain Weight Modifier
+     # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
+-    EASY =      ("EASY", 0.20, 0.05, 0.60)
+-    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40)
+-    HARD =      ("HARD", 0.07, 0.02, 0.25)
++    EASY =      ("EASY", 0.20, 0.05, 0.60, -1.5)
++    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40, -0.75)
++    HARD =      ("HARD", 0.07, 0.02, 0.25, -0.1)
+ 
+     def __init__(
+         self,
+         number: int,
+         resource_spawn_chance: float,
+         trader_chance: float,
+-        bundle_ratio: float
++        bundle_ratio: float,
++        terrain_weight_modifier: float
+     ):
+         """Initialize a difficulty level."""
+         self.number = number
+         self.resource_spawn_chance = resource_spawn_chance
+         self.trader_chance = trader_chance
+         self.bundle_ratio = bundle_ratio
++        self.terrain_weight_modifier = terrain_weight_modifier
+ 
+     def __str__(self):
+         # Returns the difficulty name
+diff --git a/src/wss/map.py b/src/wss/map.py
+index 3482c0c..f8544c8 100644
+--- a/src/wss/map.py
++++ b/src/wss/map.py
+@@ -5,6 +5,8 @@ from .player import Player
+ 
+ from colorama import Fore, Style, init, Back
+ 
++import random, math
++
+ init(autoreset=True)
+ 
+ BIOME_COLORS = {
+@@ -28,11 +30,10 @@ class Map:
+         for y in range(size_y):
+             row = []
+             for x in range(size_x):
+-                #TODO Custom Terrain randomness
+                 row.append(
+                     Cell(
+-                        terrain=Terrain.FOREST, 
+-                        difficulty=Difficulty.EASY, 
++                        terrain=None, 
++                        difficulty=difficulty, 
+                         max_food=10, 
+                         max_water=10
+                     )
+@@ -40,6 +41,8 @@ class Map:
+ 
+             self.map.append(row)
+ 
++        self.generateBiomes(difficulty)
++
+     def in_bounds(self, x, y):
+         return (
+             0 <= x < self.size_x
+@@ -124,4 +127,59 @@ class Map:
+             f"{Fore.LIGHTCYAN_EX + Style.BRIGHT}W{Style.RESET_ALL} Water   "
+             f"{Fore.LIGHTYELLOW_EX + Style.BRIGHT}${Style.RESET_ALL} Gold   "
+             f"{Fore.LIGHTMAGENTA_EX + Style.BRIGHT}*{Style.RESET_ALL} Food/Water"
+-        )
+\ No newline at end of file
++        )
++
++    def pickTerrain(self, difficulty: Difficulty):
++
++        terrainList = list(Terrain)
++        terrainWeights = []
++
++        for terrain in terrainList:
++            cost = terrain.movement + terrain.food + terrain.water
++            weight = (cost ** difficulty.terrain_weight_modifier)
++            terrainWeights.append(weight)
++        return random.choices(terrainList, weights=terrainWeights)[0]
++
++    def findEmptyNeighbors(self, x: int, y: int):
++        validTiles = []
++        neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
++
++        for x, y in neighbors:
++            if self.in_bounds(x, y) and self.map[y][x].terrain is None:
++                validTiles.append((x, y))
++        return validTiles
++
++    def generateBiomes(self, difficulty:Difficulty):
++        availableTiles = self.size_x * self.size_y
++        numOfSeeds = math.ceil(availableTiles / random.randrange(8,14))
++
++        for _ in range(numOfSeeds):
++            x = random.randrange(self.size_x)
++            y = random.randrange(self.size_y)
++            seed = self.map[y][x]
++
++            if seed.terrain is None:
++                availableTiles -= 1
++
++            seed.terrain = self.pickTerrain(difficulty)
++            seed.speed = random.uniform(0.1, 1)
++
++        while availableTiles > 0:
++            occupied = []
++
++            for y in range(self.size_y):
++                for x in range(self.size_x):
++                    cell = self.map[y][x]
++                    if cell.terrain is not None and random.random() < cell.speed:
++                        openTiles = self.findEmptyNeighbors(x, y)
++                        if openTiles:
++                            openX, openY = random.choice(openTiles)
++                            occupied.append((openX, openY, cell))
++
++            for openX, openY, cell, in occupied:
++                target = self.map[openY][openX]
++            
++                if target.terrain is None:
++                    target.terrain = cell.terrain
++                    target.speed = cell.speed
++                    availableTiles -= 1
+\ No newline at end of file
+
+commit f06124adce3a3e8eba42ae778480da66b027e8e8
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Sun Nov 29 20:55:07 2026 +0000
+
+    Added docstrings
+
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index ab6f5be..149810b 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -10,6 +10,11 @@ import math
+ 
+ @dataclass
+ class Cell:
++    """Represents one square on the game map.
++
++    A cell contains a terrain type and may contain resource bonuses,
++    a trader, or the player.
++    """
+     terrain: Terrain
+     bonuses: ResourceBundle = None
+     trader: Trader = None
+@@ -17,11 +22,18 @@ class Cell:
+ 
+     def __init__(
+         self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
+-        """Create a cell and generate resource bonuses."""
++        """Create a cell and randomly generate its contents.
++
++        Args:
++            terrain: The terrain type for this cell.
++            difficulty: Difficulty settings that control spawning.
++            max_food: Maximum food capacity used to calculate bonuses.
++            max_water: Maximum water capacity used to calculate bonuses.
++        """
+ 
+         self.terrain = terrain
+         self.trader = None
+-        self.player_on_cell = False
++        self.player_on_cell: bool = False
+ 
+         bonus_food = 0
+         bonus_water = 0
+@@ -53,6 +65,10 @@ class Cell:
+         )
+     
+     def get_symbol(self):
++        """Return the symbol that should be displayed for this cell.
++
++        The player takes priority over traders, bonuses, and terrain.
++        """
+         if self.player_on_cell:
+             return "@"
+ 
+
+commit c33f769661f96e0cd7dfd679b141277315412346
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Sun Nov 29 20:48:36 2026 +0000
+
+    Completed #11 and #12
+
+diff --git a/.gitignore b/.gitignore
+index 6f596e1..de9c8bf 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -218,3 +218,4 @@ __marimo__/
+ 
+ # Streamlit
+ .streamlit/secrets.toml
++.vscode/
+\ No newline at end of file
+diff --git a/demo.py b/demo.py
+index 564f7f6..1d1f436 100644
+--- a/demo.py
++++ b/demo.py
+@@ -92,10 +92,12 @@ def main():
+     clear_screen()
+     banner()
+     welcome() 
++
+     # GAME START
+     game_map = Map(difficulty, map_width, map_height)
+     game = Game(player, game_map)
+     game.print_map()
++    game.print_legend()
+     game.print_player_data()
+ 
+ 
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index 4d3ba54..ab6f5be 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -11,7 +11,7 @@ import math
+ @dataclass
+ class Cell:
+     terrain: Terrain
+-    bonuses: ResourceBundle
++    bonuses: ResourceBundle = None
+     trader: Trader = None
+     player_on_cell: bool = False
+ 
+@@ -25,7 +25,10 @@ class Cell:
+ 
+         bonus_food = 0
+         bonus_water = 0
++        bonus_gold = 0
+ 
++
++        # Decide bonuses
+         # Food bonus
+         if random.random() < difficulty.resource_spawn_chance:
+             bonus_food = int(max_food * difficulty.bundle_ratio)
+@@ -34,14 +37,40 @@ class Cell:
+         if random.random() < difficulty.resource_spawn_chance:
+             bonus_water = int(max_water * difficulty.bundle_ratio)
+ 
++        # Gold bonus
++        if random.random() < difficulty.resource_spawn_chance:
++            bonus_gold = int(1 * difficulty.bundle_ratio)
++
++        # Trader Spawning
++        if random.random() < difficulty.trader_chance:
++            if self.player_on_cell: return # Handle condition where trader spawns on player
++            self.trader = Trader()
++
+         self.bonuses = ResourceBundle(
+             food=bonus_food,
+-            water=bonus_water
++            water=bonus_water,
++            gold=bonus_gold
+         )
+     
+     def get_symbol(self):
+         if self.player_on_cell:
+             return "@"
++
++        if self.trader:
++            return "T"
++
++        if self.bonuses.food > 0 and self.bonuses.water > 0:
++            return "*"
++
++        if self.bonuses.food > 0:
++            return "F"
++
++        if self.bonuses.water > 0:
++            return "W"
++
++        if self.bonuses.gold > 0:
++            return "$"
++
+         return self.terrain.symbol
+ 
+     def get_bonus(self):
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 897effb..b7d3d4c 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -1,4 +1,5 @@
+ from enum import Enum
++from colorama import Fore, Style, init, Back
+ 
+ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+@@ -23,6 +24,7 @@ class Difficulty(Enum):
+         self.bundle_ratio = bundle_ratio
+ 
+     def __str__(self):
++        # Returns the difficulty name
+         return str(self.value[0])
+ 
+     
+@@ -64,11 +66,21 @@ class Game:
+     
+     def print_map(self):
+         self.game_map.print_map()
+-
++    def print_legend(self):
++        self.game_map.print_legend()
++        
+     def print_player_data(self):
+-        result = (
+-            f"Food:     {self.player.food}/{self.player.maxFood}\n"
+-            f"Water:    {self.player.water}/{self.player.maxWater}\n"
+-            f"Strength: {self.player.strength}/{self.player.maxStrength}"
+-        )
+-        print(result)
+\ No newline at end of file
++        x, y = self.player.position()
++        current_cell = self.game_map.get_cell(x, y)
++        biome = current_cell.terrain.display_name
++
++        print()
++        print(Fore.CYAN + Style.BRIGHT + "PLAYER STATUS" + Style.RESET_ALL)
++        print("+-----------------------------+")
++        print(f"| Biome:    {biome:<17} |")
++        print(f"| Position: ({x}, {y}){' ':<12}|")
++        print(f"| Food:     {self.player.food}/{self.player.maxFood:<14} |")
++        print(f"| Water:    {self.player.water}/{self.player.maxWater:<14} |")
++        print(f"| Strength: {self.player.strength}/{self.player.maxStrength:<14} |")
++        print("+-----------------------------+")
++    
+\ No newline at end of file
+diff --git a/src/wss/map.py b/src/wss/map.py
+index 37ad0cf..3482c0c 100644
+--- a/src/wss/map.py
++++ b/src/wss/map.py
+@@ -3,7 +3,7 @@ from .game import Difficulty
+ from .terrain import Terrain
+ from .player import Player
+ 
+-from colorama import Fore, Style, init
++from colorama import Fore, Style, init, Back
+ 
+ init(autoreset=True)
+ 
+@@ -12,7 +12,7 @@ BIOME_COLORS = {
+     "DESERT": Fore.YELLOW,
+     "MOUNTAIN": Fore.WHITE,
+     "PLAINS": Fore.LIGHTGREEN_EX,
+-    "WATER": Fore.BLUE,
++    # "WATER": Fore.BLUE,
+     "SWAMP": Fore.LIGHTBLACK_EX,
+ }
+ 
+@@ -30,7 +30,12 @@ class Map:
+             for x in range(size_x):
+                 #TODO Custom Terrain randomness
+                 row.append(
+-                    Cell(Terrain.FOREST, Difficulty.EASY, 10, 10)
++                    Cell(
++                        terrain=Terrain.FOREST, 
++                        difficulty=Difficulty.EASY, 
++                        max_food=10, 
++                        max_water=10
++                    )
+                 )
+ 
+             self.map.append(row)
+@@ -52,18 +57,71 @@ class Map:
+         self.get_cell(x, y).player_on_cell = True
+ 
+     def print_map(self):
+-        for y in range(len(self.map)):
+-            for x in range(len(self.map[0])):
+-                cell = self.map[y][x]
+-
+-                # If Terrain is an Enum, use .name
+-                biome_name = cell.terrain.name
+-                color = BIOME_COLORS.get(biome_name, Fore.WHITE)
+-                # TODO print to the console what biome the player is in, currently it just overwrites it
++        cell_width = 4
++
++        for row in self.map:
++            for cell in row:
++                symbol = cell.get_symbol()
++
++                # Default color is the terrain color
++                style = BIOME_COLORS.get(
++                    cell.terrain.name,
++                    Fore.WHITE
++                )
++
++                # Special objects take priority over terrain
+                 if cell.player_on_cell:
+-                    color = Fore.WHITE
++                    style = Fore.WHITE + Style.BRIGHT
++
++                elif cell.trader:
++                    style = Fore.BLACK + Back.YELLOW
++
++                elif cell.bonuses.food > 0 and cell.bonuses.water > 0:
++                    style = Fore.LIGHTMAGENTA_EX + Style.BRIGHT
++
++                elif cell.bonuses.food > 0:
++                    style = Fore.LIGHTRED_EX + Style.BRIGHT
++
++                elif cell.bonuses.water > 0:
++                    style = Fore.LIGHTCYAN_EX + Style.BRIGHT
+ 
+-                symbol = f"{cell.get_symbol():^4}"
+-                print(f"{color}{symbol}{Style.RESET_ALL}", end="")
++                elif cell.bonuses.gold > 0:
++                    style = Fore.LIGHTYELLOW_EX + Style.BRIGHT
++
++                left_padding = (cell_width - len(symbol)) // 2
++                right_padding = cell_width - len(symbol) - left_padding
++
++                print(
++                    " " * left_padding
++                    + style
++                    + symbol
++                    + Style.RESET_ALL
++                    + " " * right_padding,
++                    end=""
++                )
+ 
+             print()
++
++
++    def print_legend(self):
++        print()
++        print(Fore.CYAN + Style.BRIGHT + "LEGEND" + Style.RESET_ALL)
++
++        print(
++            f"Terrain: "
++            f"{BIOME_COLORS['FOREST']}F{Style.RESET_ALL} Forest   "
++            f"{BIOME_COLORS['DESERT']}D{Style.RESET_ALL} Desert   "
++            f"{BIOME_COLORS['MOUNTAIN']}M{Style.RESET_ALL} Mountain   "
++            f"{BIOME_COLORS['PLAINS']}P{Style.RESET_ALL} Plains   "
++            f"{BIOME_COLORS['SWAMP']}S{Style.RESET_ALL} Swamp"
++        )
++
++        print(
++            f"Items:   "
++            f"{Fore.WHITE + Style.BRIGHT}@{Style.RESET_ALL} Player   "
++            f"{Fore.BLACK + Back.YELLOW}T{Style.RESET_ALL} Trader   "
++            f"{Fore.LIGHTRED_EX + Style.BRIGHT}F{Style.RESET_ALL} Food   "
++            f"{Fore.LIGHTCYAN_EX + Style.BRIGHT}W{Style.RESET_ALL} Water   "
++            f"{Fore.LIGHTYELLOW_EX + Style.BRIGHT}${Style.RESET_ALL} Gold   "
++            f"{Fore.LIGHTMAGENTA_EX + Style.BRIGHT}*{Style.RESET_ALL} Food/Water"
++        )
+\ No newline at end of file
+diff --git a/src/wss/trader.py b/src/wss/trader.py
+index 3d46d1a..0dae40e 100644
+--- a/src/wss/trader.py
++++ b/src/wss/trader.py
+@@ -24,7 +24,7 @@ class TradeResponse(Enum):
+ 
+ @dataclass
+ class Trader:
+-    symbol: str = "🧑‍🌾"
++    symbol: str = "T"
+     blocked: bool = False
+     round: int = 0
+     maxRounds: int = 3
+
+commit 944cd93bdfd0c4595770ae4fd89cd7cffca5b3fa
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Fri Nov 27 22:37:10 2026 +0000
+
+    Continuation of #12, Added main entry point of game, demo.py
+
+diff --git a/demo.py b/demo.py
+index 284da7f..564f7f6 100644
+--- a/demo.py
++++ b/demo.py
+@@ -1,5 +1,5 @@
+ from wss import *
+-
++import os
+ 
+ def banner() -> None:
+     banner = r"""
+@@ -20,24 +20,96 @@ def welcome() -> None:
+     print("|        Welcome to WSS, adventurer!       |")
+     print("|   Prepare yourself for the world ahead.  |")
+     print("+------------------------------------------+")
++    print()
++
++def clear_screen() -> None:
++    os.system("cls" if os.name == "nt" else "clear")
++
++def main():
++    banner()
++    welcome()
++
++    difficulty_selection = {
++        "easy": Difficulty.EASY,
++        "medium": Difficulty.MEDIUM,
++        "hard": Difficulty.HARD
++    }
++
++    # Difficulty Selection
++    while True:
++        user_input_difficulty = input(
++            "Select a difficulty (easy, medium, hard): "
++        ).lower().strip()
++
++        if user_input_difficulty in difficulty_selection:
++            difficulty = difficulty_selection[user_input_difficulty]
++            break
++
++        input("Invalid selection, try again.\nPress Enter to continue...")
++
++    print(f"Selected difficulty [{difficulty}]\n")
++
++    # Player Selection
++    player_selection = {
++        "1": BalancedPlayer,
++        "2": ScoutPlayer,
++        "3": ToughPlayer
++    }
++    while True:
++        user_input_player = input(
++            "Select a player:\n"
++            "1. Balanced Player\n"
++            "2. Scout Player\n"
++            "3. Tough Player\n"
++            "Selection: "
++        ).strip()
++
++        if user_input_player in player_selection:
++            player_class = player_selection[user_input_player]
++            player = player_class()
++            break
++
++        input("Invalid selection, try again.\nPress Enter to continue...")
++
++    print(f"Selected player: {player.__class__.__name__}\n")
++
++    # Map Size
++    while True:
++        try:
++            map_width = int(input("Enter map width: ").strip())
++            map_height = int(input("Enter map height: ").strip())
++
++            if map_width > 0 and map_height > 0:
++                break
+ 
++            print("Width and height must be greater than 0.")
+ 
++        except ValueError:
++            print("Please enter whole numbers.")
+ 
+-banner()
+-welcome()
++    print(f"Selected map size: {map_width} x {map_height}")
+ 
++    clear_screen()
++    banner()
++    welcome() 
++    # GAME START
++    game_map = Map(difficulty, map_width, map_height)
++    game = Game(player, game_map)
++    game.print_map()
++    game.print_player_data()
+ 
+ 
++main()
+ 
+-game_map = Map(Difficulty.EASY, 10, 5)
++# game_map = Map(Difficulty.EASY, 10, 5)
+ 
+-player = Player(
+-    maxStrength=20,
+-    maxWater=20,
+-    maxFood=20
+-)
++# player = Player(
++#     maxStrength=20,
++#     maxWater=20,
++#     maxFood=20
++# )
+ 
+-game = Game(player, game_map)
++# game = Game(player, game_map)
+ 
+-game.print_map()
+-game.print_player_data()
+\ No newline at end of file
++# game.print_map()
++# game.print_player_data()
+\ No newline at end of file
+diff --git a/src/wss/__init__.py b/src/wss/__init__.py
+index 13884df..47d2925 100644
+--- a/src/wss/__init__.py
++++ b/src/wss/__init__.py
+@@ -1,10 +1,10 @@
+ from .brain import Brain
+ from .map import Map
+ from .cell import Cell
+-from .player import Player
++from .player import Player, BalancedPlayer, ToughPlayer, ScoutPlayer
+ from .resources import ResourceBundle
+ from .terrain import Terrain
+ from .trader import TradeOffer, Trader, TradeResponse
+ from .game import Difficulty, Game
+ 
+-__all__ = ["Brain","Map","Cell","Player","ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty", "Game"]
+\ No newline at end of file
++__all__ = ["Brain","Map","Cell","Player", "BalancedPlayer", "ToughPlayer", "ScoutPlayer", "ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty", "Game"]
+\ No newline at end of file
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 1215f6e..897effb 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -3,11 +3,11 @@ from enum import Enum
+ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+ 
+-    # NUMBER, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
++    # NAME, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
+     # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
+-    EASY =      (1, 0.20, 0.05, 0.60)
+-    MEDIUM =    (2, 0.12, 0.03, 0.40)
+-    HARD =      (3, 0.07, 0.02, 0.25)
++    EASY =      ("EASY", 0.20, 0.05, 0.60)
++    MEDIUM =    ("MEDIUM", 0.12, 0.03, 0.40)
++    HARD =      ("HARD", 0.07, 0.02, 0.25)
+ 
+     def __init__(
+         self,
+
+commit 2b778e2530c97678eacf3577df9fd834c856141d
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Thu Nov 26 21:59:45 2026 +0000
+
+    Added colors for issue #12, continuing to improve UI
+
+diff --git a/demo.py b/demo.py
+new file mode 100644
+index 0000000..284da7f
+--- /dev/null
++++ b/demo.py
+@@ -0,0 +1,43 @@
++from wss import *
++
++
++def banner() -> None:
++    banner = r"""
++
++ _     _  _______  _______ 
++| | _ | ||       ||       |
++| || || ||  _____||  _____|
++|       || |_____ | |_____ 
++|       ||_____  ||_____  |
++|   _   | _____| | _____| |
++|__| |__||_______||_______|
++"""
++
++    print(banner)
++
++def welcome() -> None:
++    print("+------------------------------------------+")
++    print("|        Welcome to WSS, adventurer!       |")
++    print("|   Prepare yourself for the world ahead.  |")
++    print("+------------------------------------------+")
++
++
++
++banner()
++welcome()
++
++
++
++
++game_map = Map(Difficulty.EASY, 10, 5)
++
++player = Player(
++    maxStrength=20,
++    maxWater=20,
++    maxFood=20
++)
++
++game = Game(player, game_map)
++
++game.print_map()
++game.print_player_data()
+\ No newline at end of file
+diff --git a/pyproject.toml b/pyproject.toml
+index 8fa2f9d..dbc876f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -5,6 +5,9 @@ build-backend = "setuptools.build_meta"
+ [project]
+ name = "wss"
+ version = "0.1.0"
++dependencies = [
++    "colorama",
++]
+ 
+ [tool.setuptools.packages.find]
+ where = ["src"]
+\ No newline at end of file
+diff --git a/src/wss/map.py b/src/wss/map.py
+index 1b50df3..37ad0cf 100644
+--- a/src/wss/map.py
++++ b/src/wss/map.py
+@@ -2,6 +2,21 @@ from .cell import Cell
+ from .game import Difficulty
+ from .terrain import Terrain
+ from .player import Player
++
++from colorama import Fore, Style, init
++
++init(autoreset=True)
++
++BIOME_COLORS = {
++    "FOREST": Fore.GREEN,
++    "DESERT": Fore.YELLOW,
++    "MOUNTAIN": Fore.WHITE,
++    "PLAINS": Fore.LIGHTGREEN_EX,
++    "WATER": Fore.BLUE,
++    "SWAMP": Fore.LIGHTBLACK_EX,
++}
++
++
+ class Map:
+     def __init__(self, difficulty: Difficulty, size_x:int, size_y:int ):
+         
+@@ -15,7 +30,7 @@ class Map:
+             for x in range(size_x):
+                 #TODO Custom Terrain randomness
+                 row.append(
+-                    Cell(Terrain.DESERT, Difficulty.EASY, 10, 10)
++                    Cell(Terrain.FOREST, Difficulty.EASY, 10, 10)
+                 )
+ 
+             self.map.append(row)
+@@ -37,8 +52,18 @@ class Map:
+         self.get_cell(x, y).player_on_cell = True
+ 
+     def print_map(self):
+-        for y in range(0,len(self.map)):
+-            for x in range(0,len(self.map[0])):
++        for y in range(len(self.map)):
++            for x in range(len(self.map[0])):
++                cell = self.map[y][x]
++
++                # If Terrain is an Enum, use .name
++                biome_name = cell.terrain.name
++                color = BIOME_COLORS.get(biome_name, Fore.WHITE)
++                # TODO print to the console what biome the player is in, currently it just overwrites it
++                if cell.player_on_cell:
++                    color = Fore.WHITE
++
++                symbol = f"{cell.get_symbol():^4}"
++                print(f"{color}{symbol}{Style.RESET_ALL}", end="")
+ 
+-                print(f"{self.map[y][x].get_symbol():^4}", end="")
+             print()
+
+commit 96a49a6c57b72362f0fc676c749be1d28b051f8e
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Thu Nov 26 18:00:25 2026 +0000
+
+    Completed Isssue #10
+
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index 1f62154..4d3ba54 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -41,7 +41,7 @@ class Cell:
+     
+     def get_symbol(self):
+         if self.player_on_cell:
+-            return "P"
++            return "@"
+         return self.terrain.symbol
+ 
+     def get_bonus(self):
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 64310c9..1215f6e 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -34,11 +34,11 @@ class Game:
+         self.player = player
+         self.game_map = game_map
+ 
+-        # Start the player on the west
++        # Start the player on the west and middle
+         self.game_map.place_player(
+             self.player,
+             x=0,
+-            y=self.game_map.size // 2
++            y=self.game_map.size_y // 2
+         )
+ 
+     def move_player(self, direction):
+@@ -63,4 +63,12 @@ class Game:
+         return messages
+     
+     def print_map(self):
+-        self.game_map.print_map()
+\ No newline at end of file
++        self.game_map.print_map()
++
++    def print_player_data(self):
++        result = (
++            f"Food:     {self.player.food}/{self.player.maxFood}\n"
++            f"Water:    {self.player.water}/{self.player.maxWater}\n"
++            f"Strength: {self.player.strength}/{self.player.maxStrength}"
++        )
++        print(result)
+\ No newline at end of file
+diff --git a/src/wss/map.py b/src/wss/map.py
+index 7f6a7d5..1b50df3 100644
+--- a/src/wss/map.py
++++ b/src/wss/map.py
+@@ -3,15 +3,16 @@ from .game import Difficulty
+ from .terrain import Terrain
+ from .player import Player
+ class Map:
+-    def __init__(self, difficulty: Difficulty, size:int ):
++    def __init__(self, difficulty: Difficulty, size_x:int, size_y:int ):
+         
+         # Initialize the map
+         self.map: list(list(Cell)) = [] 
+-        self.size = size
++        self.size_x = size_x
++        self.size_y = size_y
+         
+-        for y in range(size):
++        for y in range(size_y):
+             row = []
+-            for x in range(size):
++            for x in range(size_x):
+                 #TODO Custom Terrain randomness
+                 row.append(
+                     Cell(Terrain.DESERT, Difficulty.EASY, 10, 10)
+@@ -21,8 +22,8 @@ class Map:
+ 
+     def in_bounds(self, x, y):
+         return (
+-            0 <= x < self.size
+-            and 0 <= y < self.size
++            0 <= x < self.size_x
++            and 0 <= y < self.size_y
+         )
+     
+     def get_cell(self, x, y) -> Cell:
+@@ -31,7 +32,7 @@ class Map:
+     def place_player(self, player:Player, x:int, y:int):
+         if not self.in_bounds(x, y):
+             raise ValueError("Player position is outside the map.")
+-
++    
+         player.set_position(x, y)
+         self.get_cell(x, y).player_on_cell = True
+ 
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 6bdf724..8736909 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -24,7 +24,7 @@ class Player:
+         self.maxWater = maxWater
+         self.maxFood = maxFood
+ 
+-        self.symbol = "👤"
++        self.symbol = "@"
+ 
+         self.strength = maxStrength
+         self.water = maxWater
+@@ -142,11 +142,4 @@ class ScoutPlayer(Player):
+ class ToughPlayer(Player):
+     'endurance player with alot of food/water reserves, but lower strength'
+     def __init__(self, maxStrength: int = 8, maxWater: int = 16, maxFood: int = 16, vision=None, brain=None):
+-        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
+-
+-    def get_symbol(self):
+-        return self.symbol
+-    
+-    def set_position(self, x, y):
+-        self.x = x
+-        self.y = y
++        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
+\ No newline at end of file
+diff --git a/tests/test_game.py b/tests/test_game.py
+index 1ee86bc..e0b325a 100644
+--- a/tests/test_game.py
++++ b/tests/test_game.py
+@@ -1,6 +1,6 @@
+ from wss import *
+ 
+-game_map = Map(Difficulty.EASY, 10)
++game_map = Map(Difficulty.EASY, 10, 5)
+ 
+ player = Player(
+     maxStrength=20,
+@@ -10,4 +10,5 @@ player = Player(
+ 
+ game = Game(player, game_map)
+ 
+-game.print_map()
+\ No newline at end of file
++game.print_map()
++game.print_player_data()
+\ No newline at end of file
+
+commit ab8efb5c176467e230d7531f6e83c2183537e7cb
+Merge: 0dcfff4 c2f6e2c
+Author: natalimz <natalimunix@gmail.com>
+Date:   Fri Nov 20 21:19:25 2026 -0800
+
+    Merge pull request #24 from CS3560-OOP-Project/natali-brain
+    
+    added player subclasses
+
+commit c2f6e2c54b297c3c464eed4ccba9fa88a5b11216
+Merge: cde025d 0dcfff4
+Author: natalimz <natalimunix@gmail.com>
+Date:   Fri Nov 20 21:19:06 2026 -0800
+
+    Merge branch 'main' into natali-brain
+
+commit cde025d9c4dc66d8c208e5c3fbf0f8c49e156ecc
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Fri Nov 20 21:02:28 2026 -0800
+
+    added player subclasses
+
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 8d1b1fc..3bac7d3 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -117,4 +117,19 @@ class Player:
+             else:
+                 break
+         return False
+-    
++
++
++class BalancedPlayer(Player):
++    'basic player with the same strength/water/food'
++    def __init__(self, maxStrength: int = 12, maxWater: int = 12, maxFood: int = 12, vision=None, brain=None):
++        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
++
++class ScoutPlayer(Player):
++    'player with high stamina for crossing harder terrains, with smaller food/water capacity'
++    def __init__(self, maxStrength: int = 16, maxWater: int = 9, maxFood: int = 9, vision=None, brain=None):
++        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
++
++class ToughPlayer(Player):
++    'endurance player with alot of food/water reserves, but lower strength'
++    def __init__(self, maxStrength: int = 8, maxWater: int = 16, maxFood: int = 16, vision=None, brain=None):
++        super().__init__(maxStrength, maxWater, maxFood, vision=vision, brain=brain)
+\ No newline at end of file
+diff --git a/tests/test_brain_player.py b/tests/test_brain_player.py
+index f9e3976..15916cf 100644
+--- a/tests/test_brain_player.py
++++ b/tests/test_brain_player.py
+@@ -3,7 +3,7 @@ from wss.terrain import Terrain
+ from wss.game import Difficulty
+ from wss.resources import ResourceBundle
+ from wss.trader import HelpfulTrader
+-from wss.player import Player, Direction
++from wss.player import Player, Direction, BalancedPlayer, ScoutPlayer, ToughPlayer
+ from wss.brain import Brain
+ from wss.brain import Brain, CautiousBrain, AggressiveBrain, ResourceSeekingBrain
+ 
+@@ -98,9 +98,27 @@ def test_brain_strategies():
+     seeker_p = Player(10, 10, 10, vision=vision, brain=ResourceSeekingBrain())
+     seeker_p.x, seeker_p.y = 1, 1  # Start at (1, 1) so NE -> (2, 0) is in bounds
+     assert seeker_p.brain.makeMove(seeker_p, game_map=game_map) in ("MOVED_NE", "REST")
+-
++    
+     print("all brain subclass tests passed")
+ 
++def test_player_types():
++    print("\n--- Test 6: Player Type Subclasses (Issue #13) ---")
++    balanced = BalancedPlayer(brain=Brain())
++    scout = ScoutPlayer(brain=AggressiveBrain())
++    hardy = ToughPlayer(brain=CautiousBrain())
++
++    assert balanced.fetchInfo() == {"strength": 12, "water": 12, "food": 12, "gold": 0}
++    assert scout.fetchInfo() == {"strength": 16, "water": 9, "food": 9, "gold": 0}
++    assert hardy.fetchInfo() == {"strength": 8, "water": 16, "food": 16, "gold": 0}
++
++    # make sure each subclass turns correctly with its brain
++    game_map = build_test_map()
++    assert scout.brain.makeMove(scout, game_map=game_map) == "MOVED_E"
++    assert hardy.brain.makeMove(hardy, game_map=game_map) == "MOVED_E"
++
++    print("all player type subclasses passed")
++
+ if __name__ == "__main__":
+     run_tests()
+     test_brain_strategies()
++    test_player_types()
+
+commit 0dcfff474ec2a3371e1603873658f85df987c21e
+Merge: e9150fa d1a3f42
+Author: natalimz <natalimunix@gmail.com>
+Date:   Fri Nov 20 19:06:46 2026 -0800
+
+    Merge pull request #23 from CS3560-OOP-Project/natali-brain
+    
+    added brain strategy subclasses
+
+commit d1a3f42743ca5dc48364e26f169858db26f0d5fb
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Fri Nov 20 19:05:47 2026 -0800
+
+    added brain strategy subclasses
+
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+index 2c02952..07e0503 100644
+--- a/src/wss/brain.py
++++ b/src/wss/brain.py
+@@ -2,7 +2,28 @@ from .player import Player, Direction
+ from .terrain import Terrain
+ 
+ class Brain:
+-    """Brain cleass that decides the player's action each turn."""
++    """Brain class that decides the player's action each turn."""
++
++    def shouldRest(self, player: Player) -> bool:
++        'Return true is player vitals are low enough to prioritize rest'
++        return player.strength <= 2 or player.water <= 1 or player.food <= 1
++        
++    def chooseDirection(self, player: Player, vision = None) -> Direction:
++        'choose the next movement direction using vision paths or default eastward step'
++        chosen_dir = Direction.E
++        if vision is not None:
++            path = None
++            if player.water <= player.maxWater * 0.4 and hasattr(vision, "closestWater"):
++                path = vision.closestWater()
++            elif player.food <= player.maxFood * 0.4 and hasattr(vision, "closestFood"):
++                path = vision.closestFood()
++            elif hasattr(vision, "easiestPath"):
++                path = vision.easiestPath()
++            if path:
++                moves = getattr(path, "moves", path)
++                if len(moves) > 0:
++                    chosen_dir = moves[0]
++        return chosen_dir
+ 
+     def makeMove(self, player: Player, vision=None, game_map=None):
+         vision = vision or player.vision
+@@ -26,32 +47,18 @@ class Brain:
+         current_cell = get_cell(player.x, player.y)
+         current_terrain = current_cell.terrain if current_cell else Terrain.PLAINS
+ 
+-        # check on player stats, if low on energy then rest
+-        if player.strength <= 2 or player.water <= 1 or player.food <= 1:
++        # check player stats and rest if need to
++        if self.shouldRest(player):
+             player.rest(current_terrain)
+-            return "REST"
+-
+-        chosen_dir = Direction.E
+-        if player.vision is not None:
+-            path = None
+-            if player.water < player.max_water * 0.4 and hasattr(vision, "closestWater"):
+-                path = player.vision.closest_water(player, game_map)
+-            elif player.food < player.max_food * 0.4 and hasattr(vision, "closestFood"):
+-                path = player.vision.closest_food(player, game_map)
+-            elif hasattr(vision, "easiestPath"):
+-                path = player.vision.easiest_path(player, game_map)
+-
+-            if path:
+-                moves = getattr(path, "moves", path)
+-                if len(moves)> 0:
+-                    chosen_dir = path.moves[0]
++            return 'REST'
+ 
++        chosen_dir = self.chooseDirection(player, vision)
+         target_x = player.x + chosen_dir.dx
+         target_y = player.y + chosen_dir.dy
+ 
+         #check map bounds
+         if not in_bounds(target_x, target_y):
+-            player.rest(current_cell)
++            player.rest(current_terrain)
+             return "REST"
+ 
+         target_cell = get_cell(target_x, target_y)
+@@ -59,7 +66,6 @@ class Brain:
+ 
+         #check if target terrain is passable
+         if not player.canEnter(target_terrain):
+-            player.move(game_map, chosen_dir)
+             player.rest(current_terrain)
+             return "REST"
+ 
+@@ -76,3 +82,59 @@ class Brain:
+         return f"MOVED_{chosen_dir.short}"
+ 
+     make_move = makeMove
++
++class CautiousBrain(Brain):
++    'cautious brain(rests early and seeks water/food before reserves drop low)'
++
++    def shouldRest(self, player: Player) -> bool:
++        return(
++            player.strength <= player.maxStrength * 0.4
++            or player.water <= player.maxWater * 0.3
++            or player.food <= player.maxFood * 0.3
++        )
++
++    def chooseDirection(self, player: Player, vision=None) -> Direction:
++        if vision is not None:
++            path = None
++            if player.water <= player.maxWater * 0.6 and hasattr(vision, "closestWater"):
++                path = vision.closestWater()
++            elif player.food <= player.maxFood * 0.6 and hasattr(vision, "closestFood"):
++                path = vision.closestFood()
++            elif hasattr(vision, "easiestPath"):
++                path = vision.easiestPath()
++
++            if path:
++                moves = getattr(path, "moves", path)
++                if len(moves) > 0:
++                    return moves[0]
++        return Direction.E
++
++class AggressiveBrain(Brain):
++    'aggressive move east strategy(move east relentlessly until vitals are near 0)'
++    def shouldRest(self, player: Player) -> bool:
++        return player.strength <= 1 or player.water <= 1 or player.food <= 1
++
++    def chooseDirection(self, player: Player, vision=None) -> Direction:
++        return Direction.E
++
++class ResourceSeekingBrain(Brain):
++    'resource seeking strategy(prioritize water, food, gold, and traders through vision)'
++    def chooseDirection(self, player: Player, vision=None) -> Direction:
++        if vision is not None:
++            path = None
++            if player.water < player.maxWater * 0.7 and hasattr(vision, "closestWater"):
++                path = vision.closestWater()
++            elif player.food < player.maxFood * 0.7 and hasattr(vision, "closestFood"):
++                path = vision.closestFood()
++            elif hasattr(vision, "closestGold"):
++                path = vision.closestGold()
++            elif hasattr(vision, "closestTrader"):
++                path = vision.closestTrader()
++            elif hasattr(vision, "easiestPath"):
++                path = vision.easiestPath()
++
++            if path:
++                moves = getattr(path, "moves", path)
++                if len(moves) > 0:
++                    return moves[0]
++        return Direction.E
+\ No newline at end of file
+diff --git a/tests/test_brain_player.py b/tests/test_brain_player.py
+index a7f9852..f9e3976 100644
+--- a/tests/test_brain_player.py
++++ b/tests/test_brain_player.py
+@@ -5,6 +5,8 @@ from wss.resources import ResourceBundle
+ from wss.trader import HelpfulTrader
+ from wss.player import Player, Direction
+ from wss.brain import Brain
++from wss.brain import Brain, CautiousBrain, AggressiveBrain, ResourceSeekingBrain
++
+ 
+ def build_test_map():
+     "create a 4x4 plains map with bonus, trader, and an impasable mountain "
+@@ -66,5 +68,39 @@ def run_tests():
+ 
+     print('\nall brain and player tests passed')
+ 
++# for now to test cases until vision.py is done
++class MockVision:
++    def closestWater(self):
++        return [Direction.S]
++    def closestFood(self):
++        return [Direction.SE]
++    def closestGold(self):
++        return [Direction.NE]
++    def easiestPath(self):
++        return [Direction.E]
++
++def test_brain_strategies():
++    print('\n --- Test 5: brain strategy subclasses ---')
++    game_map = build_test_map()
++    vision = MockVision()
++
++    #cautious brain rests early when strength <= 40%
++    cautious_p = Player(10, 10, 10, vision = vision, brain = CautiousBrain())
++    cautious_p.strength = 4
++    assert cautious_p.brain.makeMove(cautious_p, game_map=game_map) == "REST"
++
++    #aggressive brain moves east when strength is low
++    aggressive_p = Player(10, 10, 10, vision=vision, brain=AggressiveBrain())
++    aggressive_p.strength = 2
++    assert aggressive_p.brain.makeMove(aggressive_p, game_map=game_map) == "MOVED_E"
++
++    # resourceseeking brain follows vision towards gold when vitals are high
++    seeker_p = Player(10, 10, 10, vision=vision, brain=ResourceSeekingBrain())
++    seeker_p.x, seeker_p.y = 1, 1  # Start at (1, 1) so NE -> (2, 0) is in bounds
++    assert seeker_p.brain.makeMove(seeker_p, game_map=game_map) in ("MOVED_NE", "REST")
++
++    print("all brain subclass tests passed")
++
+ if __name__ == "__main__":
+     run_tests()
++    test_brain_strategies()
+
+commit e9150fad5c079fb60a038ad6dc0e2b7c3c0fede6
+Merge: a8bcd71 572aee6
+Author: natalimz <natalimunix@gmail.com>
+Date:   Fri Nov 20 16:34:38 2026 -0800
+
+    Merge pull request #22 from CS3560-OOP-Project/natali-brain
+    
+    Natali brain
+
+commit 572aee6c2671845ab89aa3dd6664ee19338d85b1
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Fri Nov 20 16:34:09 2026 -0800
+
+    polished up brainpy and playerpy and added test script
+
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+index f016520..2c02952 100644
+--- a/src/wss/brain.py
++++ b/src/wss/brain.py
+@@ -1,57 +1,78 @@
+ from .player import Player, Direction
++from .terrain import Terrain
+ 
+ class Brain:
+     """Brain cleass that decides the player's action each turn."""
+ 
+-    def make_move(self, player: Player, game_map):
+-        current_cell = game_map.get_cel(player.x, player.y)
++    def makeMove(self, player: Player, vision=None, game_map=None):
++        vision = vision or player.vision
++
++        def get_cell(x, y):
++            if game_map is None:
++                return None
++            if hasattr(game_map, "cellAt"):
++                return game_map.cellAt(x, y)
++            if hasattr(game_map, "get_cell"):
++                return game_map.get_cell(x, y)
++            return game_map[y][x]
++
++        def in_bounds(x, y):
++            if game_map is None:
++                return True
++            if hasattr(game_map, "width") and hasattr(game_map, "height"):
++                return 0 <= x < game_map.width and 0 <= y < game_map.height
++            return 0 <= y < len(game_map) and 0 <= x < len(game_map[0])
++        
++        current_cell = get_cell(player.x, player.y)
++        current_terrain = current_cell.terrain if current_cell else Terrain.PLAINS
+ 
+         # check on player stats, if low on energy then rest
+-        if player.strength <= 2:
+-            player.rest(current_cell)
++        if player.strength <= 2 or player.water <= 1 or player.food <= 1:
++            player.rest(current_terrain)
+             return "REST"
+ 
+         chosen_dir = Direction.E
+         if player.vision is not None:
+-            #if water or food is low then find resources first
+-            if player.water < player.max_water * 0.4:
++            path = None
++            if player.water < player.max_water * 0.4 and hasattr(vision, "closestWater"):
+                 path = player.vision.closest_water(player, game_map)
+-            elif player.food < player.max_food * 0.4:
++            elif player.food < player.max_food * 0.4 and hasattr(vision, "closestFood"):
+                 path = player.vision.closest_food(player, game_map)
+-            else:
++            elif hasattr(vision, "easiestPath"):
+                 path = player.vision.easiest_path(player, game_map)
+ 
+-            if path and len(path.moves) > 0:
+-                chosen_dir = path.moves[0]
++            if path:
++                moves = getattr(path, "moves", path)
++                if len(moves)> 0:
++                    chosen_dir = path.moves[0]
+ 
+         target_x = player.x + chosen_dir.dx
+         target_y = player.y + chosen_dir.dy
+ 
+         #check map bounds
+-        if not game_map.in_bounds(target_x, target_y):
++        if not in_bounds(target_x, target_y):
+             player.rest(current_cell)
+             return "REST"
+ 
+-        target_cell = game_map.get_cell(target_x, target_y)
++        target_cell = get_cell(target_x, target_y)
++        target_terrain = target_cell.terrain if target_cell else Terrain.PLAINS
+ 
+         #check if target terrain is passable
+-        if player.can_enter(target_cell.terrain):
+-            #deduct costs and update (x, y coords)
+-            player.move(chosen_dir, target_cell)
++        if not player.canEnter(target_terrain):
++            player.move(game_map, chosen_dir)
++            player.rest(current_terrain)
++            return "REST"
+ 
+-            #collect bonus if there
+-            player.collect(target_cell)
++        player.move(game_map, chosen_dir)
+ 
+             #if trader present then trade 
++        if target_cell is not None:
++            if not target_cell.get_bonus().is_empty():
++                player.collect(target_cell)
++
+             if target_cell.trader is not None:
+-                self.handle_trade(player, target_cell.trader)
++                player.trade(target_cell.trader)
+ 
+-            return f"MOVED_{chosen_dir.label}"
+-        else:
+-            #target terrain impassable then rest in current cell
+-            player.rest(current_cell)
+-            return "REST"
++        return f"MOVED_{chosen_dir.short}"
+ 
+-        def handle_trade(self, player: Player, trader):
+-            """Trade interaction hook when trader is on the cell"""
+-            pass
+\ No newline at end of file
++    make_move = makeMove
+diff --git a/src/wss/player.py b/src/wss/player.py
+index bd289c9..8d1b1fc 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -53,7 +53,7 @@ class Player:
+             and self.food >= terrain.food
+         )
+     
+-    def move(self, map: map, direction: Direction) -> bool:
++    def move(self, map, direction: Direction) -> bool:
+         "Deduct movement, water, & food costs and update player (x, y) coords"
+         target_x = self.x + direction.dx
+         target_y = self.y + direction.dy
+
+commit a8bcd719bc8df0b8f8a9a9c65e3ed76bc3882fb9
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Thu Nov 19 22:47:32 2026 +0000
+
+    Map Generation & Placing player init done
+
+diff --git a/src/wss/__init__.py b/src/wss/__init__.py
+index 3652dc4..13884df 100644
+--- a/src/wss/__init__.py
++++ b/src/wss/__init__.py
+@@ -5,6 +5,6 @@ from .player import Player
+ from .resources import ResourceBundle
+ from .terrain import Terrain
+ from .trader import TradeOffer, Trader, TradeResponse
+-from .game import Difficulty
++from .game import Difficulty, Game
+ 
+-__all__ = ["Brain","Map","Cell","Player","ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty"]
+\ No newline at end of file
++__all__ = ["Brain","Map","Cell","Player","ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty", "Game"]
+\ No newline at end of file
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index bd10478..1f62154 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -13,7 +13,7 @@ class Cell:
+     terrain: Terrain
+     bonuses: ResourceBundle
+     trader: Trader = None
+-    playerOnCell: bool = False
++    player_on_cell: bool = False
+ 
+     def __init__(
+         self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
+@@ -40,6 +40,8 @@ class Cell:
+         )
+     
+     def get_symbol(self):
++        if self.player_on_cell:
++            return "P"
+         return self.terrain.symbol
+ 
+     def get_bonus(self):
+@@ -48,5 +50,5 @@ class Cell:
+     def get_terrain(self):
+         return tuple(self.terrain)
+ 
+-    def playerOnCell(self):
+-       return self.playerOnCell 
++
++
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 4f78007..64310c9 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -1,6 +1,5 @@
+ from enum import Enum
+ 
+-
+ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+ 
+@@ -29,11 +28,39 @@ class Difficulty(Enum):
+     
+ 
+ 
+-# class Game:
+-#     def __init__(player, map):
+-#         self.status = "Startup"
+-#         self.player = player
+-#         self.map = Map
++class Game:
++    def __init__(self, player, game_map):
++        self.status = "Startup"
++        self.player = player
++        self.game_map = game_map
++
++        # Start the player on the west
++        self.game_map.place_player(
++            self.player,
++            x=0,
++            y=self.game_map.size // 2
++        )
++
++    def move_player(self, direction):
++        current_x, current_y = self.player.position()
++
++        new_x = current_x + direction.dx
++        new_y = current_y + direction.dy
++
++        if not self.game_map.in_bounds(new_x, new_y):
++            return "You cannot leave the map."
++
++        destination = self.game_map.get_cell(new_x, new_y)
++
++        if not self.player.can_enter(destination.terrain):
++            return "The player cannot afford this terrain."
++
++        self.player.enter_terrain(destination.terrain)
++        self.player.set_position(new_x, new_y)
+ 
++        messages = self.player.collect_items(destination.items)
+ 
++        return messages
+     
++    def print_map(self):
++        self.game_map.print_map()
+\ No newline at end of file
+diff --git a/src/wss/map.py b/src/wss/map.py
+index f132383..7f6a7d5 100644
+--- a/src/wss/map.py
++++ b/src/wss/map.py
+@@ -1,12 +1,14 @@
+ from .cell import Cell
+ from .game import Difficulty
+ from .terrain import Terrain
+-
++from .player import Player
+ class Map:
+     def __init__(self, difficulty: Difficulty, size:int ):
+         
+         # Initialize the map
+-        self.map = [] 
++        self.map: list(list(Cell)) = [] 
++        self.size = size
++        
+         for y in range(size):
+             row = []
+             for x in range(size):
+@@ -17,6 +19,22 @@ class Map:
+ 
+             self.map.append(row)
+ 
++    def in_bounds(self, x, y):
++        return (
++            0 <= x < self.size
++            and 0 <= y < self.size
++        )
++    
++    def get_cell(self, x, y) -> Cell:
++        return self.map[y][x]
++
++    def place_player(self, player:Player, x:int, y:int):
++        if not self.in_bounds(x, y):
++            raise ValueError("Player position is outside the map.")
++
++        player.set_position(x, y)
++        self.get_cell(x, y).player_on_cell = True
++
+     def print_map(self):
+         for y in range(0,len(self.map)):
+             for x in range(0,len(self.map[0])):
+diff --git a/src/wss/player.py b/src/wss/player.py
+index bd289c9..77d5a9c 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -24,10 +24,14 @@ class Player:
+         self.maxWater = maxWater
+         self.maxFood = maxFood
+ 
++        self.symbol = "👤"
++
+         self.strength = maxStrength
+         self.water = maxWater
+         self.food = maxFood
++
+         self.gold = 0
++
+         self.x = 0
+         self.y = 0
+ 
+@@ -117,4 +121,10 @@ class Player:
+             else:
+                 break
+         return False
++
++    def get_symbol(self):
++        return self.symbol
+     
++    def set_position(self, x, y):
++        self.x = x
++        self.y = y
+\ No newline at end of file
+diff --git a/tests/test_game.py b/tests/test_game.py
+new file mode 100644
+index 0000000..1ee86bc
+--- /dev/null
++++ b/tests/test_game.py
+@@ -0,0 +1,13 @@
++from wss import *
++
++game_map = Map(Difficulty.EASY, 10)
++
++player = Player(
++    maxStrength=20,
++    maxWater=20,
++    maxFood=20
++)
++
++game = Game(player, game_map)
++
++game.print_map()
+\ No newline at end of file
+diff --git a/tests/test_map.py b/tests/test_map.py
+index 05048b6..565f23b 100644
+--- a/tests/test_map.py
++++ b/tests/test_map.py
+@@ -2,4 +2,5 @@ from wss import *
+ 
+ gameMap = Map(Difficulty.EASY, 10)
+ 
+-gameMap.print_map()
+\ No newline at end of file
++gameMap.print_map()
++
+
+commit e05b277c5509dcf5f5622ba6df82014385df194c
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Thu Nov 19 13:18:58 2026 -0800
+
+    fixing test cases
+
+diff --git a/tests/test_brain_player.py b/tests/test_brain_player.py
+index 5b34f81..a7f9852 100644
+--- a/tests/test_brain_player.py
++++ b/tests/test_brain_player.py
+@@ -33,7 +33,7 @@ def run_tests():
+ 
+     #test 1: move east onto (1,0), collect bonus, and trade with trader
+     print('\n--- Test 1: Passable Move + bonus pickup + trader interaction ---')
+-    action_1 = brain.makeMove(player, game_map=game_map)
++    action_1 = brain.make_move(player, game_map=game_map)
+     print(f'action taken: {action_1}')
+     print(f'position: {player.position()}, stats: {player.fetchInfo()}')
+     assert player.position() == (1, 0), 'player should have moved to (1, 0)'
+@@ -43,7 +43,7 @@ def run_tests():
+     #set strengh to 3 so mountain is impassable, while above the <=2 rest threshold
+     print('\n--- Test 2: impassable terrain Fallback (Mountain cost 4 > strength 3) ---')
+     player.strength = 3
+-    action_2 = brain.makeMove(player, game_map=game_map)
++    action_2 = brain.make_move(player, game_map=game_map)
+     print(f'action taken: {action_2}')
+     print(f'position: {player.position()}, Stats: {player.fetchInfo()}')
+     assert action_2 == 'REST', f'Expected REST when target terrain is impassable, got {action_2}'
+@@ -53,7 +53,7 @@ def run_tests():
+     #test 3: low energy/resource check = rest immediatly before scanning vision
+     print('\n--- Test 3: Critically Low Vitals -> immediate rest ---')
+     player.strength = 1
+-    action_3 = brain.makeMove(player, game_map = game_map)
++    action_3 = brain.make_move(player, game_map = game_map)
+     print(f'Action taken: {action_3}')
+     print(f'Position:{player.position()}, stats: {player.fetchInfo()}')
+     assert action_3 == 'REST', f'expected REST when strength <= 2, got {action_3}'
+
+commit 05ef8204414f07c21c388bb5c9349cd8f6f9551f
+Merge: 7ed0db7 2fee6d7
+Author: natalimz <natalimunix@gmail.com>
+Date:   Thu Nov 19 13:05:30 2026 -0800
+
+    Merge pull request #4 from CS3560-OOP-Project/natali-brain
+    
+    finished all test cases
+
+commit 2fee6d7b51d3f0d883d35521866c538fa8b9779e
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Thu Nov 19 13:03:41 2026 -0800
+
+    finished all test cases
+
+diff --git a/tests/test_brain_player.py b/tests/test_brain_player.py
+index 6adb934..5b34f81 100644
+--- a/tests/test_brain_player.py
++++ b/tests/test_brain_player.py
+@@ -50,8 +50,21 @@ def run_tests():
+     assert player.position() == (1, 0), 'player should stay at (1, 0) when resting'
+     assert player.strength == 5, 'strength should increase by +2 after resting'
+ 
+-    #test 3
++    #test 3: low energy/resource check = rest immediatly before scanning vision
++    print('\n--- Test 3: Critically Low Vitals -> immediate rest ---')
++    player.strength = 1
++    action_3 = brain.makeMove(player, game_map = game_map)
++    print(f'Action taken: {action_3}')
++    print(f'Position:{player.position()}, stats: {player.fetchInfo()}')
++    assert action_3 == 'REST', f'expected REST when strength <= 2, got {action_3}'
++
++    #test 4: direct player method checks (canEnter and move)
++    print ('\n ---Test 4: direct player methods ---')
++    assert player.canEnter(Terrain.PLAINS) is True, 'Should be able to enter plains'
++    player.strength = 2
++    assert player.canEnter(Terrain.MOUNTAIN) is False, "Should not enter mountain with 2 strength"
++
++    print('\nall brain and player tests passed')
+ 
+ if __name__ == "__main__":
+     run_tests()
+-    
+\ No newline at end of file
+
+commit 7ed0db7b214dd3fa34d87c4bf5e1c63684897d98
+Merge: 0974ed2 569e555
+Author: natalimz <natalimunix@gmail.com>
+Date:   Thu Nov 19 11:31:36 2026 -0800
+
+    Merge pull request #3 from CS3560-OOP-Project/natali-brain
+    
+    added some unit test scripts for brain.makeMove and player turns, sti…
+
+commit 569e5553505aa6d2d06be6482975485114597578
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Thu Nov 19 11:30:40 2026 -0800
+
+    added some unit test scripts for brain.makeMove and player turns, still need more to add.
+
+diff --git a/tests/test_brain_player.py b/tests/test_brain_player.py
+new file mode 100644
+index 0000000..6adb934
+--- /dev/null
++++ b/tests/test_brain_player.py
+@@ -0,0 +1,57 @@
++from wss.cell import Cell
++from wss.terrain import Terrain
++from wss.game import Difficulty
++from wss.resources import ResourceBundle
++from wss.trader import HelpfulTrader
++from wss.player import Player, Direction
++from wss.brain import Brain
++
++def build_test_map():
++    "create a 4x4 plains map with bonus, trader, and an impasable mountain "
++    grid = [[Cell(Terrain.PLAINS, Difficulty.EASY, 20, 20) for _ in range(4)] for _ in range(4)]
++    for row in grid:
++        for cell in row:
++            for cell in row:
++                cell.bonuses = ResourceBundle(0, 0, 0)
++
++    #cell (1,0): bonus items and trader
++    grid[0][1].bonuses = ResourceBundle(food=4, water=4, gold=2)
++    grid[0][1].trader = HelpfulTrader()
++
++    #cell (2, 0): mountain (movement = 4, food = 2, water = 2)
++    grid[0][2] = Cell(Terrain.MOUNTAIN, Difficulty.EASY, 20, 20)
++    grid[0][2].bonuses = ResourceBundle(0, 0, 0)
++    return grid
++
++def run_tests():
++    game_map = build_test_map()
++    brain = Brain()
++    player = Player(maxStrength=10, maxWater=10, maxFood=10, brain=brain)
++
++    print("---Initial State---")
++    print(f'Position:{player.position()}, Stats: {player.fetchInfo()}')
++
++    #test 1: move east onto (1,0), collect bonus, and trade with trader
++    print('\n--- Test 1: Passable Move + bonus pickup + trader interaction ---')
++    action_1 = brain.makeMove(player, game_map=game_map)
++    print(f'action taken: {action_1}')
++    print(f'position: {player.position()}, stats: {player.fetchInfo()}')
++    assert player.position() == (1, 0), 'player should have moved to (1, 0)'
++    assert action_1 == 'MOVED_E', f'Expected MOVED_E, got {action_1}'
++
++    #test 2: impassable terrain fallback = rest in current cell
++    #set strengh to 3 so mountain is impassable, while above the <=2 rest threshold
++    print('\n--- Test 2: impassable terrain Fallback (Mountain cost 4 > strength 3) ---')
++    player.strength = 3
++    action_2 = brain.makeMove(player, game_map=game_map)
++    print(f'action taken: {action_2}')
++    print(f'position: {player.position()}, Stats: {player.fetchInfo()}')
++    assert action_2 == 'REST', f'Expected REST when target terrain is impassable, got {action_2}'
++    assert player.position() == (1, 0), 'player should stay at (1, 0) when resting'
++    assert player.strength == 5, 'strength should increase by +2 after resting'
++
++    #test 3
++
++if __name__ == "__main__":
++    run_tests()
++    
+\ No newline at end of file
+
+commit 0974ed23bc67095f660ad90798a6422d2eb9ab24
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Thu Nov 19 00:25:41 2026 +0000
+
+    Map Class in-progress
+
+diff --git a/README.md b/README.md
+index 9f482e1..9d40667 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,116 @@
+-# Game
+\ No newline at end of file
++# WSS
++
++## Development Setup
++
++WSS uses a Python `src` layout:
++
++```text
++WSS/
++├── src/
++│   └── wss/
++│       ├── __init__.py
++│       ├── brain.py
++│       ├── cell.py
++│       ├── game.py
++│       └── ...
++├── tests/
++│   └── test_cell.py
++├── pyproject.toml
++└── README.md
++```
++
++Because the Python package is located under `src/`, the project should be installed in editable mode rather than running test files directly from the `tests` directory.
++
++## Requirements
++
++- Python 3.12+
++- `python3-venv`
++- `pip`
++
++## Create the Virtual Environment
++
++From the project root:
++
++```bash
++cd ./WSS
++python3 -m venv .venv
++```
++
++This creates a local virtual environment:
++
++```text
++WSS/
++├── .venv/
++├── src/
++├── tests/
++└── ...
++```
++
++The `.venv` directory should not be committed to Git.
++
++## Activate the Virtual Environment
++```bash
++source .venv/bin/activate
++```
++
++Your terminal prompt should now look similar to:
++
++```text
++(.venv) abc@container:~/workspace/WSS$
++```
++## Install WSS
++
++With the virtual environment activated:
++
++```bash
++pip install -e .
++```
++
++The `-e` option installs WSS in **editable mode**. This means changes made to files under `src/wss/` are immediately available without reinstalling the package.
++
++For example:
++
++```python
++from wss.cell import Cell
++```
++
++will work from tests and other Python modules.
++
++## Running Tests
++
++Run commands from the project root:
++
++```bash
++cd ./WSS
++```
++
++### Run a specific test file
++
++```bash
++python tests/test_cell.py
++```
++
++## Typical Development Workflow
++
++After cloning the repository:
++
++```bash
++cd ./WSS
++
++python3 -m venv .venv
++
++source .venv/bin/activate
++pip install -e .
++```
++
++For future sessions:
++
++```bash
++cd ~/workspace/WSS
++source .venv/bin/activate
++```
++
++Then development can be performed normally:
++```bash
++python tests/test_cell.py
++```
+\ No newline at end of file
+diff --git a/pyproject.toml b/pyproject.toml
+new file mode 100644
+index 0000000..8fa2f9d
+--- /dev/null
++++ b/pyproject.toml
+@@ -0,0 +1,10 @@
++[build-system]
++requires = ["setuptools>=61"]
++build-backend = "setuptools.build_meta"
++
++[project]
++name = "wss"
++version = "0.1.0"
++
++[tool.setuptools.packages.find]
++where = ["src"]
+\ No newline at end of file
+diff --git a/src/wss/__init__.py b/src/wss/__init__.py
+index e69de29..3652dc4 100644
+--- a/src/wss/__init__.py
++++ b/src/wss/__init__.py
+@@ -0,0 +1,10 @@
++from .brain import Brain
++from .map import Map
++from .cell import Cell
++from .player import Player
++from .resources import ResourceBundle
++from .terrain import Terrain
++from .trader import TradeOffer, Trader, TradeResponse
++from .game import Difficulty
++
++__all__ = ["Brain","Map","Cell","Player","ResourceBundle","Terrain","TradeOffer","Trader","TradeResponse", "Difficulty"]
+\ No newline at end of file
+diff --git a/src/wss/map.py b/src/wss/map.py
+index e69de29..f132383 100644
+--- a/src/wss/map.py
++++ b/src/wss/map.py
+@@ -0,0 +1,25 @@
++from .cell import Cell
++from .game import Difficulty
++from .terrain import Terrain
++
++class Map:
++    def __init__(self, difficulty: Difficulty, size:int ):
++        
++        # Initialize the map
++        self.map = [] 
++        for y in range(size):
++            row = []
++            for x in range(size):
++                #TODO Custom Terrain randomness
++                row.append(
++                    Cell(Terrain.DESERT, Difficulty.EASY, 10, 10)
++                )
++
++            self.map.append(row)
++
++    def print_map(self):
++        for y in range(0,len(self.map)):
++            for x in range(0,len(self.map[0])):
++
++                print(f"{self.map[y][x].get_symbol():^4}", end="")
++            print()
+diff --git a/src/wss/terrain.py b/src/wss/terrain.py
+index a95a9e0..8f4e7de 100644
+--- a/src/wss/terrain.py
++++ b/src/wss/terrain.py
+@@ -7,10 +7,10 @@ class Terrain(Enum):
+     food cost, and water cost.
+     """
+     # SYMBOL, NAME, MOVEMENT COST, FOOD COST, WATER COST
+-    PLAINS = (".", "Plains", 1, 1, 1)
+-    FOREST = ("🌲", "Forest", 2, 1, 1)
+-    MOUNTAIN = ("⛰️", "Mountain", 4, 2, 2)
+-    DESERT = ("🏜️", "Desert", 2, 2, 4)
++    PLAINS = ("P", "Plains", 1, 1, 1)
++    FOREST = ("F", "Forest", 2, 1, 1)
++    MOUNTAIN = ("M", "Mountain", 4, 2, 2)
++    DESERT = ("D", "Desert", 2, 2, 4)
+     SWAMP = ("S", "Swamp", 3, 3, 3)
+ 
+     def __init__(self, symbol, name, movement, food, water):
+diff --git a/tests/test_cell.py b/tests/test_cell.py
+index 0659ab7..dc85399 100644
+--- a/tests/test_cell.py
++++ b/tests/test_cell.py
+@@ -21,5 +21,5 @@ tempMap[1][2] = Cell(Terrain.PLAINS, Difficulty.EASY, 10, 10)
+ 
+ for y in range(10):
+     for x in range(10):
+-        print(tempMap[y][x].get_symbol(), end=" ")
++        print(f"{tempMap[y][x].get_symbol():^4}", end="")
+     print()
+\ No newline at end of file
+diff --git a/tests/test_map.py b/tests/test_map.py
+new file mode 100644
+index 0000000..05048b6
+--- /dev/null
++++ b/tests/test_map.py
+@@ -0,0 +1,5 @@
++from wss import *
++
++gameMap = Map(Difficulty.EASY, 10)
++
++gameMap.print_map()
+\ No newline at end of file
+
+commit d229b66f9ffd854b730558ff76ad0c1700c8244c
+Merge: a2cce9c 6c34b60
+Author: natalimz <natalimunix@gmail.com>
+Date:   Tue Nov 17 15:50:02 2026 -0800
+
+    Merge pull request #2 from CS3560-OOP-Project/natali-brain
+    
+    completed player turn methods
+
+commit 6c34b60ca576b1f8eaf72bbb265292ecb636485f
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Tue Nov 17 15:48:35 2026 -0800
+
+    completed player turn methods
+
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 426e97f..bd289c9 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -1,4 +1,8 @@
+ from enum import Enum
++from .resources import ResourceBundle
++from .terrain import Terrain
++from .cell import Cell
++from .trader import Trader, TradeOffer, TradeResponse
+ 
+ class Direction(Enum):
+     N = (0, -1, "N")
+@@ -15,7 +19,7 @@ class Direction(Enum):
+ 
+ class Player:
+     def __init__(self, maxStrength: int, maxWater: int, maxFood: int, 
+-                 vision: Vision, brain: Brain):
++                vision = None, brain = None):
+         self.maxStrength = maxStrength
+         self.maxWater = maxWater
+         self.maxFood = maxFood
+@@ -32,6 +36,85 @@ class Player:
+ 
+     def position(self) -> tuple[int, int]:
+         return self.x, self.y
++
++    def fetchInfo(self) -> dict:
++        "Return current player stats (used by brain and vision sequence diagram)."
++        return {
++            "strength": self.strength,
++            "water": self.water,
++            "food": self.food,
++            "gold": self.gold
++        }
++    def canEnter(self, terrain: Terrain) -> bool:
++        "Check [target terrain passable]: verify enough strength, water, and food"
++        return (
++            self.strength >= terrain.movement
++            and self.water >= terrain.water
++            and self.food >= terrain.food
++        )
++    
++    def move(self, map: map, direction: Direction) -> bool:
++        "Deduct movement, water, & food costs and update player (x, y) coords"
++        target_x = self.x + direction.dx
++        target_y = self.y + direction.dy
++
++        if hasattr(map, "cellAt"):
++            target_cell = map.cellAt(target_x, target_y)
++            current_cell = map.cellAt(self.x, self.y)
++        else:
++            target_cell = map[target_y][target_x]
++            current_cell = map[self.y][self.x]
++
++        terrain = target_cell.terrain
++        if not self.canEnter(terrain):
++            return False
++
++        self.strength -= terrain.movement
++        self.water -= terrain.water
++        self.food -= terrain.food
++
++        current_cell.playerOnCell = False
++        self.x = target_x
++        self.y = target_y
++        target_cell.playerOnCell = True
++        return True
++
++    def rest(self, current_terrain: Terrain = Terrain.PLAINS):
++        "Rest in current cell, recover +2 strength, pay half food and water cost rate"
++        self.strength = min(self.maxStrength, self.strength + 2)
++        self.water = max(0, self.water - max(1, current_terrain.water//2))
++        self.food = max(0, self.food - max(1, current_terrain.food//2))
++
++    def collect(self, cell: Cell):
++        "Collect bonus items(add food, water, gold to player)."
++        bonuses = cell.get_bonus()
++        if bonuses is not None and not bonuses.is_empty():
++            self.food = min(self.maxFood, self.food + bonuses.food)
++            self.water = min(self.maxWater, self.water + bonuses.water)
++            self.gold += bonuses.gold
++            cell.bonuses = ResourceBundle(0,0,0)
++
++    def trade(self, trader: Trader) -> bool:
++        "start trade negotiate"
++        if trader is None or trader.blocked:
++            return False
++
++        offered = ResourceBundle(food=1, water=0, gold=1 if self.gold > 0 else 0)
++        requested = ResourceBundle(food = 2 if self.food < self.water else 0,
++                                water = 2 if self.water <= self.food else 0,
++                                gold=0)
++        offer = TradeOffer(offered=offered, requested = requested)
++
++        while offer.is_valid(self):
++            response = trader.evaluate(offer)
++            if response == TradeResponse.ACCEPT:
++                self.food = min(self.maxFood, self.food - offer.offered.food + offer.requested.food)
++                self.water = min(self.maxWater, self.water - offer.offered.water + offer.requested.water)
++                self.gold = self.gold - offer.offered.gold + offer.requested.gold
++                return True
++            elif response == TradeResponse.COUNTER:
++                offer = trader.create_counter_offer(offer)
++            else:
++                break
++        return False
+     
+-    def move(map: Map, direction: Direction):
+-        raise NotImplemented
+\ No newline at end of file
+
+commit a2cce9c70557e16db46a8950baa8dca74e4d6470
+Merge: 9eb67d0 26204a2
+Author: natalimz <natalimunix@gmail.com>
+Date:   Thu Nov 12 16:09:58 2026 -0800
+
+    Merge pull request #1 from CS3560-OOP-Project/natali-brain
+    
+    finished brain make_move
+
+commit 26204a2208a5eb1d39e1042c77da358f0ad280ee
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Thu Nov 12 16:08:31 2026 -0800
+
+    finished brain make_move
+
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+index 5118392..f016520 100644
+--- a/src/wss/brain.py
++++ b/src/wss/brain.py
+@@ -34,4 +34,24 @@ class Brain:
+ 
+         target_cell = game_map.get_cell(target_x, target_y)
+ 
+-        
+\ No newline at end of file
++        #check if target terrain is passable
++        if player.can_enter(target_cell.terrain):
++            #deduct costs and update (x, y coords)
++            player.move(chosen_dir, target_cell)
++
++            #collect bonus if there
++            player.collect(target_cell)
++
++            #if trader present then trade 
++            if target_cell.trader is not None:
++                self.handle_trade(player, target_cell.trader)
++
++            return f"MOVED_{chosen_dir.label}"
++        else:
++            #target terrain impassable then rest in current cell
++            player.rest(current_cell)
++            return "REST"
++
++        def handle_trade(self, player: Player, trader):
++            """Trade interaction hook when trader is on the cell"""
++            pass
+\ No newline at end of file
+
+commit 9eb67d0f05a8fbcfd2f1b3064925ad1d15976109
+Author: Natali Muniz <natali.muniz6475@my.riohondo.edu>
+Date:   Thu Nov 12 15:10:13 2026 -0800
+
+    implemented brain make_move logic so far
+
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+index e69de29..5118392 100644
+--- a/src/wss/brain.py
++++ b/src/wss/brain.py
+@@ -0,0 +1,37 @@
++from .player import Player, Direction
++
++class Brain:
++    """Brain cleass that decides the player's action each turn."""
++
++    def make_move(self, player: Player, game_map):
++        current_cell = game_map.get_cel(player.x, player.y)
++
++        # check on player stats, if low on energy then rest
++        if player.strength <= 2:
++            player.rest(current_cell)
++            return "REST"
++
++        chosen_dir = Direction.E
++        if player.vision is not None:
++            #if water or food is low then find resources first
++            if player.water < player.max_water * 0.4:
++                path = player.vision.closest_water(player, game_map)
++            elif player.food < player.max_food * 0.4:
++                path = player.vision.closest_food(player, game_map)
++            else:
++                path = player.vision.easiest_path(player, game_map)
++
++            if path and len(path.moves) > 0:
++                chosen_dir = path.moves[0]
++
++        target_x = player.x + chosen_dir.dx
++        target_y = player.y + chosen_dir.dy
++
++        #check map bounds
++        if not game_map.in_bounds(target_x, target_y):
++            player.rest(current_cell)
++            return "REST"
++
++        target_cell = game_map.get_cell(target_x, target_y)
++
++        
+\ No newline at end of file
+
+commit f8fb01498c1116a384b1f06e0e67d825889ac1b3
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Sun Nov 1 23:28:43 2026 -0800
+
+    Bundle Calculation Fix
+
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index af28ac9..bd10478 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -3,9 +3,10 @@ from .trader import Trader, HelpfulTrader, ImpatientTrader
+ from .terrain import Terrain
+ from dataclasses import dataclass
+ from .game import Difficulty
+-import random
+-
++from enum import Enum
+ 
++import random
++import math
+ 
+ @dataclass
+ class Cell:
+@@ -26,12 +27,12 @@ class Cell:
+         bonus_water = 0
+ 
+         # Food bonus
+-        if random.random() < difficulty.resource_bonus_chance:
+-            bonus_food = int(max_food * 0.20)
++        if random.random() < difficulty.resource_spawn_chance:
++            bonus_food = int(max_food * difficulty.bundle_ratio)
+ 
+         # Water bonus
+-        if random.random() < difficulty.resource_bonus_chance:
+-            bonus_water = int(max_water * 0.20)
++        if random.random() < difficulty.resource_spawn_chance:
++            bonus_water = int(max_water * difficulty.bundle_ratio)
+ 
+         self.bonuses = ResourceBundle(
+             food=bonus_food,
+diff --git a/src/wss/game.py b/src/wss/game.py
+index 25350cf..4f78007 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -4,31 +4,29 @@ from enum import Enum
+ class Difficulty(Enum):
+     """Represents the difficulty level and its game bonuses."""
+ 
+-    # NUMBER, Resource Bonus Chance, TRADER CHANCE
+-    EASY = (1, 0.2, 0.05)
+-    MEDIUM = (2, 0.12, 0.03)
+-    HARD = (3, 0.07, 0.02)
++    # NUMBER, Resource Bonus Chance, TRADER CHANCE, Bundle Ratio
++    # Bundle ratio is used to calculate how much items are in a given bundle based on max stats (food,water)
++    EASY =      (1, 0.20, 0.05, 0.60)
++    MEDIUM =    (2, 0.12, 0.03, 0.40)
++    HARD =      (3, 0.07, 0.02, 0.25)
+ 
+     def __init__(
+         self,
+         number: int,
+-        resource_bonus_chance: float,
+-        trader_chance: float
++        resource_spawn_chance: float,
++        trader_chance: float,
++        bundle_ratio: float
+     ):
+         """Initialize a difficulty level."""
+         self.number = number
+-        self.resource_bonus_chance = resource_bonus_chance
++        self.resource_spawn_chance = resource_spawn_chance
+         self.trader_chance = trader_chance
++        self.bundle_ratio = bundle_ratio
+ 
+     def __str__(self):
+         return str(self.value[0])
+ 
+     
+-    def get_resource_bonus_chance(self):
+-        return self.resource_bonus_chance
+-
+-    def get_trader_chance(self) -> float:
+-        return self.trader_chance
+ 
+ 
+ # class Game:
+
+commit 51561255edf5242b724e50562f83dc6d1b1ecb48
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Sun Nov 1 19:39:05 2026 -0800
+
+    Implementation, yet to touch player tree & map from class diagram
+
+diff --git a/src/wss/__init__.py b/src/wss/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+index 9cbe6ea..af28ac9 100644
+--- a/src/wss/cell.py
++++ b/src/wss/cell.py
+@@ -1 +1,51 @@
+-e
+\ No newline at end of file
++from .resources import ResourceBundle
++from .trader import Trader, HelpfulTrader, ImpatientTrader
++from .terrain import Terrain
++from dataclasses import dataclass
++from .game import Difficulty
++import random
++
++
++
++@dataclass
++class Cell:
++    terrain: Terrain
++    bonuses: ResourceBundle
++    trader: Trader = None
++    playerOnCell: bool = False
++
++    def __init__(
++        self, terrain: Terrain, difficulty: Difficulty, max_food: int, max_water: int):
++        """Create a cell and generate resource bonuses."""
++
++        self.terrain = terrain
++        self.trader = None
++        self.player_on_cell = False
++
++        bonus_food = 0
++        bonus_water = 0
++
++        # Food bonus
++        if random.random() < difficulty.resource_bonus_chance:
++            bonus_food = int(max_food * 0.20)
++
++        # Water bonus
++        if random.random() < difficulty.resource_bonus_chance:
++            bonus_water = int(max_water * 0.20)
++
++        self.bonuses = ResourceBundle(
++            food=bonus_food,
++            water=bonus_water
++        )
++    
++    def get_symbol(self):
++        return self.terrain.symbol
++
++    def get_bonus(self):
++        return self.bonuses
++    
++    def get_terrain(self):
++        return tuple(self.terrain)
++
++    def playerOnCell(self):
++       return self.playerOnCell 
+diff --git a/src/wss/game.py b/src/wss/game.py
+index a2dc692..25350cf 100644
+--- a/src/wss/game.py
++++ b/src/wss/game.py
+@@ -1,7 +1,41 @@
+-import player
++from enum import Enum
+ 
+-class Game:
+-    def __init__(player, map):
+-        self.status = "Startup"
+-        self.player = player
+-        self.map = Map
++
++class Difficulty(Enum):
++    """Represents the difficulty level and its game bonuses."""
++
++    # NUMBER, Resource Bonus Chance, TRADER CHANCE
++    EASY = (1, 0.2, 0.05)
++    MEDIUM = (2, 0.12, 0.03)
++    HARD = (3, 0.07, 0.02)
++
++    def __init__(
++        self,
++        number: int,
++        resource_bonus_chance: float,
++        trader_chance: float
++    ):
++        """Initialize a difficulty level."""
++        self.number = number
++        self.resource_bonus_chance = resource_bonus_chance
++        self.trader_chance = trader_chance
++
++    def __str__(self):
++        return str(self.value[0])
++
++    
++    def get_resource_bonus_chance(self):
++        return self.resource_bonus_chance
++
++    def get_trader_chance(self) -> float:
++        return self.trader_chance
++
++
++# class Game:
++#     def __init__(player, map):
++#         self.status = "Startup"
++#         self.player = player
++#         self.map = Map
++
++
++    
+diff --git a/src/wss/player.py b/src/wss/player.py
+index 1df965d..426e97f 100644
+--- a/src/wss/player.py
++++ b/src/wss/player.py
+@@ -1,3 +1,5 @@
++from enum import Enum
++
+ class Direction(Enum):
+     N = (0, -1, "N")
+     NE = (1, -1, "NE")
+diff --git a/src/wss/resources.py b/src/wss/resources.py
+new file mode 100644
+index 0000000..e2c36b4
+--- /dev/null
++++ b/src/wss/resources.py
+@@ -0,0 +1,14 @@
++from dataclasses import dataclass
++@dataclass
++class ResourceBundle:
++    food: int = 0
++    water: int = 0
++    gold: int = 0
++
++    def total_value(self) -> int:
++        """Calculate the value of these resources."""
++        return self.food + self.water + (self.gold * 3)
++
++    def is_empty(self) -> bool:
++        """Return True if no resources are included."""
++        return self.food == 0 and self.water == 0 and self.gold == 0
+\ No newline at end of file
+diff --git a/src/wss/terrain.py b/src/wss/terrain.py
+index e69de29..a95a9e0 100644
+--- a/src/wss/terrain.py
++++ b/src/wss/terrain.py
+@@ -0,0 +1,36 @@
++from enum import Enum
++
++class Terrain(Enum):
++    """Represents different types of terrain on the game map.
++
++    Each terrain type contains a symbol, display name, movement cost,
++    food cost, and water cost.
++    """
++    # SYMBOL, NAME, MOVEMENT COST, FOOD COST, WATER COST
++    PLAINS = (".", "Plains", 1, 1, 1)
++    FOREST = ("🌲", "Forest", 2, 1, 1)
++    MOUNTAIN = ("⛰️", "Mountain", 4, 2, 2)
++    DESERT = ("🏜️", "Desert", 2, 2, 4)
++    SWAMP = ("S", "Swamp", 3, 3, 3)
++
++    def __init__(self, symbol, name, movement, food, water):
++        self.symbol = symbol
++        self.display_name = name
++        self.movement = movement
++        self.food = food
++        self.water = water
++
++    """Return the terrain attributes as an iterator.
++
++        Returns:
++            An iterator containing the symbol, name, movement cost,
++            food cost, and water cost.
++    """
++    def __iter__(self):
++        return iter((
++            self.symbol,
++            self.display_name,
++            self.movement,
++            self.food,
++            self.water
++        ))
+diff --git a/src/wss/trader.py b/src/wss/trader.py
+index e69de29..3d46d1a 100644
+--- a/src/wss/trader.py
++++ b/src/wss/trader.py
+@@ -0,0 +1,74 @@
++from .resources import ResourceBundle
++# from player import Player
++from dataclasses import dataclass
++from enum import Enum
++
++@dataclass
++class TradeOffer:
++    offered: ResourceBundle
++    requested: ResourceBundle
++
++    def is_valid(self, player) -> bool:
++        """Check whether the player can afford the offer."""
++        return (
++            player.food >= self.offered.food
++            and player.water >= self.offered.water
++            and player.gold >= self.offered.gold
++        )
++
++class TradeResponse(Enum):
++    ACCEPT = "accepted"
++    DENY = "denied"
++    COUNTER = "counter"
++
++
++@dataclass
++class Trader:
++    symbol: str = "🧑‍🌾"
++    blocked: bool = False
++    round: int = 0
++    maxRounds: int = 3
++
++
++    def evaluate(self, offer: TradeOffer) -> TradeResponse:
++        offer_value = offer.offered.total_value()
++        request_value = offer.requested.total_value()
++        # if the amount of rounds exceeds max rounds, deny trade (cancel trade)
++        if self.round >= self.maxRounds or self.blocked:
++            print(f'ROUND: {self.round} vs maxROUNDS: {self.maxRounds}')
++            self.blocked = True
++            return TradeResponse.DENY
++
++        if offer_value >= request_value:
++            return TradeResponse.ACCEPT
++
++        self.round = self.round + 1
++        return TradeResponse.COUNTER
++
++    def create_counter_offer(self, offer: TradeOffer) -> TradeOffer:
++        """Create a revised offer."""
++        # TODO WORK ON THIS
++        counter_resources = ResourceBundle(
++            food=offer.offered.food + 1,
++            water=offer.offered.water,
++            gold=offer.offered.gold
++        )
++
++        return TradeOffer(
++            offered=counter_resources,
++            requested=offer.requested
++        )
++        
++
++
++@dataclass
++class HelpfulTrader(Trader):
++    maxRounds: int = 4
++
++
++@dataclass
++class ImpatientTrader(Trader):
++    maxRounds: int = 2
++
++
++
+diff --git a/tests/__init__.py b/tests/__init__.py
+new file mode 100644
+index 0000000..8c07147
+--- /dev/null
++++ b/tests/__init__.py
+@@ -0,0 +1 @@
++# set "PYTHONPATH=%CD%\src"
+\ No newline at end of file
+diff --git a/tests/demo_trader copy.py b/tests/demo_trader copy.py
+new file mode 100644
+index 0000000..0bf7c69
+--- /dev/null
++++ b/tests/demo_trader copy.py	
+@@ -0,0 +1,36 @@
++from wss.resources import ResourceBundle
++from wss.trader import Trader, TradeOffer, TradeResponse
++
++
++# Create player and trader resources
++player_items = ResourceBundle(
++    food=1,
++    water=1,
++    gold=0
++)
++print(f'Creating player items {player_items}')
++trader_items = ResourceBundle(
++    food=1,
++    water=3,
++    gold=0
++)
++print(f'Creating trader items {trader_items}')
++
++# Create a trade offer
++trade = TradeOffer(
++    offered=player_items,
++    requested=trader_items
++)
++print(f'Offer Value: {trade.offered.total_value()}\nRequested Value: {trade.requested.total_value()}')
++# Create a trader
++trader = Trader()
++
++# Test the trade
++print("Trade offer:")
++print(trade)
++
++print("\nTrader response:")
++print(trader.evaluate(trade))
++
++while trader.evaluate(trade) == TradeResponse.COUNTER:
++    print(trader.create_counter_offer(trade))
+\ No newline at end of file
+diff --git a/tests/demo_trader.py b/tests/demo_trader.py
+new file mode 100644
+index 0000000..0bf7c69
+--- /dev/null
++++ b/tests/demo_trader.py
+@@ -0,0 +1,36 @@
++from wss.resources import ResourceBundle
++from wss.trader import Trader, TradeOffer, TradeResponse
++
++
++# Create player and trader resources
++player_items = ResourceBundle(
++    food=1,
++    water=1,
++    gold=0
++)
++print(f'Creating player items {player_items}')
++trader_items = ResourceBundle(
++    food=1,
++    water=3,
++    gold=0
++)
++print(f'Creating trader items {trader_items}')
++
++# Create a trade offer
++trade = TradeOffer(
++    offered=player_items,
++    requested=trader_items
++)
++print(f'Offer Value: {trade.offered.total_value()}\nRequested Value: {trade.requested.total_value()}')
++# Create a trader
++trader = Trader()
++
++# Test the trade
++print("Trade offer:")
++print(trade)
++
++print("\nTrader response:")
++print(trader.evaluate(trade))
++
++while trader.evaluate(trade) == TradeResponse.COUNTER:
++    print(trader.create_counter_offer(trade))
+\ No newline at end of file
+diff --git a/tests/test_cell.py b/tests/test_cell.py
+new file mode 100644
+index 0000000..0659ab7
+--- /dev/null
++++ b/tests/test_cell.py
+@@ -0,0 +1,25 @@
++from wss.cell import Cell 
++from wss.resources import ResourceBundle
++from wss.terrain import Terrain
++from wss.game import Difficulty
++
++
++tempMap = []
++
++for y in range(10):
++    row = []
++
++    for x in range(10):
++        row.append(
++            Cell(Terrain.DESERT, Difficulty.EASY, 10, 10)
++        )
++
++    tempMap.append(row)
++
++# Place a random Plains at (2,1) (X,Y)
++tempMap[1][2] = Cell(Terrain.PLAINS, Difficulty.EASY, 10, 10)
++
++for y in range(10):
++    for x in range(10):
++        print(tempMap[y][x].get_symbol(), end=" ")
++    print()
+\ No newline at end of file
+diff --git a/tests/test_difficulty.py b/tests/test_difficulty.py
+new file mode 100644
+index 0000000..03f5c8b
+--- /dev/null
++++ b/tests/test_difficulty.py
+@@ -0,0 +1,4 @@
++from wss.game import Difficulty
++
++
++print(Difficulty.EASY)
+\ No newline at end of file
+
+commit 4d2f4e173cb39f765fe68bff007e31267ac4d086
+Author: smashhub-dev <devinangespam@gmail.com>
+Date:   Sat Oct 31 15:17:55 2026 -0700
+
+    First Commit
+
+diff --git a/src/wss/brain.py b/src/wss/brain.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/wss/cell.py b/src/wss/cell.py
+new file mode 100644
+index 0000000..9cbe6ea
+--- /dev/null
++++ b/src/wss/cell.py
+@@ -0,0 +1 @@
++e
+\ No newline at end of file
+diff --git a/src/wss/game.py b/src/wss/game.py
+new file mode 100644
+index 0000000..a2dc692
+--- /dev/null
++++ b/src/wss/game.py
+@@ -0,0 +1,7 @@
++import player
++
++class Game:
++    def __init__(player, map):
++        self.status = "Startup"
++        self.player = player
++        self.map = Map
+diff --git a/src/wss/map.py b/src/wss/map.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/wss/player.py b/src/wss/player.py
+new file mode 100644
+index 0000000..1df965d
+--- /dev/null
++++ b/src/wss/player.py
+@@ -0,0 +1,35 @@
++class Direction(Enum):
++    N = (0, -1, "N")
++    NE = (1, -1, "NE")
++    E = (1, 0, "E")
++    SE = (1, 1, "SE")
++    S = (0, 1, "S")
++    SW = (-1, 1, "SW")
++    W = (-1, 0, "W")
++    NW = (-1, -1, "NW")
++
++    def __init__(self, dx: int, dy: int, short: str):
++        self.dx, self.dy, self.short = dx, dy, short
++
++class Player:
++    def __init__(self, maxStrength: int, maxWater: int, maxFood: int, 
++                 vision: Vision, brain: Brain):
++        self.maxStrength = maxStrength
++        self.maxWater = maxWater
++        self.maxFood = maxFood
++
++        self.strength = maxStrength
++        self.water = maxWater
++        self.food = maxFood
++        self.gold = 0
++        self.x = 0
++        self.y = 0
++
++        self.vision = vision
++        self.brain = brain
++
++    def position(self) -> tuple[int, int]:
++        return self.x, self.y
++    
++    def move(map: Map, direction: Direction):
++        raise NotImplemented
+\ No newline at end of file
+diff --git a/src/wss/terrain.py b/src/wss/terrain.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/wss/trader.py b/src/wss/trader.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/wss/vision.py b/src/wss/vision.py
+new file mode 100644
+index 0000000..e69de29
+
+commit 69fc738fa63483e2096f3c2aca58426974bbdcbc
+Author: smashhub-dev <44762704+smashhub-dev@users.noreply.github.com>
+Date:   Sat Oct 24 12:05:09 2026 -0700
+
+    Initial commit
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..6f596e1
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,220 @@
++# Byte-compiled / optimized / DLL files
++__pycache__/
++*.py[codz]
++*$py.class
++
++# C extensions
++*.so
++
++# Distribution / packaging
++.Python
++build/
++develop-eggs/
++dist/
++downloads/
++eggs/
++.eggs/
++lib/
++lib64/
++parts/
++sdist/
++var/
++wheels/
++share/python-wheels/
++*.egg-info/
++.installed.cfg
++*.egg
++MANIFEST
++
++# PyInstaller
++#   Usually these files are written by a python script from a template
++#   before PyInstaller builds the exe, so as to inject date/other infos into it.
++*.manifest
++*.spec
++
++# Installer logs
++pip-log.txt
++pip-delete-this-directory.txt
++
++# Unit test / coverage reports
++htmlcov/
++.tox/
++.nox/
++.coverage
++.coverage.*
++.cache
++nosetests.xml
++coverage.xml
++*.cover
++*.py.cover
++*.lcov
++.hypothesis/
++.pytest_cache/
++cover/
++
++# Translations
++*.mo
++*.pot
++
++# Django stuff:
++*.log
++local_settings.py
++db.sqlite3
++db.sqlite3-journal
++
++# Flask stuff:
++instance/
++.webassets-cache
++
++# Scrapy stuff:
++.scrapy
++
++# Sphinx documentation
++docs/_build/
++
++# PyBuilder
++.pybuilder/
++target/
++
++# Jupyter Notebook
++.ipynb_checkpoints
++
++# IPython
++profile_default/
++ipython_config.py
++
++# pyenv
++#   For a library or package, you might want to ignore these files since the code is
++#   intended to run in multiple environments; otherwise, check them in:
++# .python-version
++
++# pipenv
++#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
++#   However, in case of collaboration, if having platform-specific dependencies or dependencies
++#   having no cross-platform support, pipenv may install dependencies that don't work, or not
++#   install all needed dependencies.
++# Pipfile.lock
++
++# uv
++#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
++#   This is especially recommended for binary packages to ensure reproducibility, and is more
++#   commonly ignored for libraries.
++# uv.lock
++
++# poetry
++#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
++#   This is especially recommended for binary packages to ensure reproducibility, and is more
++#   commonly ignored for libraries.
++#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
++# poetry.lock
++# poetry.toml
++
++# pdm
++#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
++#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
++#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
++# pdm.lock
++# pdm.toml
++.pdm-python
++.pdm-build/
++
++# pixi
++#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
++# pixi.lock
++#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
++#   in the .venv directory. It is recommended not to include this directory in version control.
++.pixi/*
++!.pixi/config.toml
++
++# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
++__pypackages__/
++
++# Celery stuff
++celerybeat-schedule*
++celerybeat.pid
++
++# Redis
++*.rdb
++*.aof
++*.pid
++
++# RabbitMQ
++mnesia/
++rabbitmq/
++rabbitmq-data/
++
++# ActiveMQ
++activemq-data/
++
++# SageMath parsed files
++*.sage.py
++
++# Environments
++.env
++.envrc
++.venv
++env/
++venv/
++ENV/
++env.bak/
++venv.bak/
++
++# Spyder project settings
++.spyderproject
++.spyproject
++
++# Rope project settings
++.ropeproject
++
++# mkdocs/Zensical documentation
++/site
++
++# mypy
++.mypy_cache/
++.dmypy.json
++dmypy.json
++
++# Pyre type checker
++.pyre/
++
++# pytype static type analyzer
++.pytype/
++
++# Cython debug symbols
++cython_debug/
++
++# PyCharm
++#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
++#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
++#   and can be added to the global gitignore or merged into this file.  For a more nuclear
++#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
++# .idea/
++
++# Abstra
++#   Abstra is an AI-powered process automation framework.
++#   Ignore directories containing user credentials, local state, and settings.
++#   Learn more at https://abstra.io/docs
++.abstra/
++
++# Visual Studio Code
++#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore that
++#   can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
++#   and can be added to the global gitignore or merged into this file. However, if you prefer, you
++#   could uncomment the following to ignore the entire vscode folder
++# .vscode/
++# Temporary file for partial code execution
++tempCodeRunnerFile.py
++
++# Ruff stuff:
++.ruff_cache/
++
++# PyPI configuration file
++.pypirc
++
++# Marimo
++marimo/_static/
++marimo/_lsp/
++__marimo__/
++
++# Streamlit
++.streamlit/secrets.toml
+diff --git a/LICENSE b/LICENSE
+new file mode 100644
+index 0000000..32b8d67
+--- /dev/null
++++ b/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 CS3560 OOP Project
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..9f482e1
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1 @@
++# Game
+\ No newline at end of file
