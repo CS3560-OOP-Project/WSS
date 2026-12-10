@@ -49,11 +49,14 @@ class Game:
         )
 
     def move_player(self, direction):
+        """Move the player if the destination is valid and affordable."""
         current_x, current_y = self.player.position()
 
+        # Calculate the destination coordinates.
         new_x = current_x + direction.dx
         new_y = current_y + direction.dy
 
+        # Check map boundaries and terrain cost.
         if not self.game_map.in_bounds(new_x, new_y):
             return "You cannot leave the map."
 
@@ -62,12 +65,11 @@ class Game:
         if not self.player.can_enter(destination.terrain):
             return "The player cannot afford this terrain."
 
+        # Apply terrain costs, update position, and collect items.
         self.player.enter_terrain(destination.terrain)
         self.player.set_position(new_x, new_y)
 
-        messages = self.player.collect_items(destination.items)
-
-        return messages
+        return self.player.collect_items(destination.items)
 
     def player_is_on_trader_cell(self) -> bool:
         x, y = self.player.position()
@@ -121,6 +123,8 @@ class Game:
 
     
     def run_trade(self) -> None:
+        """Run a negotiation between the player and the current trader."""
+
         trader = self.current_trader()
 
         if trader is None:
@@ -131,9 +135,10 @@ class Game:
             print("This trader will not negotiate any further.")
             return
 
-        # Start a new negotiation.
+        # Reset the negotiation for this encounter.
         trader.round = 0
         print(f"You are trading with a trader [{trader.__class__.__name__}]")
+
         while not trader.blocked:
             offered = self.ask_resource_bundle("What will you offer?")
             requested = self.ask_resource_bundle("What do you want in return?")
@@ -160,6 +165,7 @@ class Game:
                     print("The trader rejected the trade.")
                     return
 
+                # Let the player decide whether to accept the counter-offer.
                 counter = trader.create_counter_offer(offer)
 
                 print("The trader made a counter-offer:")
